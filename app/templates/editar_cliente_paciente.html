@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Cliente Paciente - Sistema de Automatización Web{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6">
+        <div class="flex items-center mb-4">
+            <a href="{{ url_for('main.listar_clientes_pacientes') }}" class="text-blue-600 hover:text-blue-800 mr-2">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="text-3xl font-bold text-gray-900">Editar Cliente Paciente</h1>
+        </div>
+        <p class="text-gray-600">Modifica la información del cliente y paciente</p>
+    </div>
+
+    <div class="card">
+        <form method="POST" class="space-y-6">
+            <!-- Información del Sistema -->
+            <div class="bg-gray-50 p-4 rounded-lg mb-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Información del Sistema</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <span class="font-medium text-gray-700">ID:</span>
+                        <span class="text-gray-600 ml-2">{{ cliente_paciente.IdClientePaciente }}</span>
+                    </div>
+                    <div>
+                        <span class="font-medium text-gray-700">Fecha de Creación:</span>
+                        <span class="text-gray-600 ml-2">{{ cliente_paciente.FechaCreacion.strftime('%d/%m/%Y %H:%M') if cliente_paciente.FechaCreacion else 'N/A' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de Cédulas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="cedula_cliente" class="block text-sm font-medium text-gray-700 mb-2">
+                        Cédula Cliente <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="cedula_cliente" name="cedula_cliente" required
+                           maxlength="20" placeholder="Ej: 1234567890"
+                           value="{{ cliente_paciente.CedulaCliente|safe_unicode }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Máximo 20 caracteres</p>
+                </div>
+                
+                <div>
+                    <label for="cedula_paciente" class="block text-sm font-medium text-gray-700 mb-2">
+                        Cédula Paciente <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="cedula_paciente" name="cedula_paciente" required
+                           maxlength="20" placeholder="Ej: 0987654321"
+                           value="{{ cliente_paciente.CedulaPaciente|safe_unicode }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Máximo 20 caracteres</p>
+                </div>
+            </div>
+
+            <!-- Número de Persona -->
+            <div>
+                <label for="numero_persona" class="block text-sm font-medium text-gray-700 mb-2">
+                    Número de Persona <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="numero_persona" name="numero_persona" required
+                       maxlength="50" placeholder="Ej: PER001"
+                       value="{{ cliente_paciente.NumeroPersona|safe_unicode }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-sm text-gray-500 mt-1">Máximo 50 caracteres</p>
+            </div>
+
+            <!-- Relación y Región -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="relacion" class="block text-sm font-medium text-gray-700 mb-2">
+                        Relación
+                    </label>
+                    <input type="text" id="relacion" name="relacion"
+                           maxlength="50" placeholder="Ej: Padre, Madre, Hijo"
+                           value="{{ (cliente_paciente.Relacion or '')|safe_unicode }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Máximo 50 caracteres</p>
+                </div>
+                
+                <div>
+                    <label for="region" class="block text-sm font-medium text-gray-700 mb-2">
+                        Región
+                    </label>
+                    <input type="text" id="region" name="region"
+                           maxlength="50" placeholder="Ej: Norte, Sur, Centro"
+                           value="{{ (cliente_paciente.Region or '')|safe_unicode }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Máximo 50 caracteres</p>
+                </div>
+            </div>
+
+            <!-- Producto y Número de Contrato -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="producto" class="block text-sm font-medium text-gray-700 mb-2">
+                        Producto
+                    </label>
+                    <input type="text" id="producto" name="producto"
+                           maxlength="50" placeholder="Ej: Plan Básico, Plan Premium"
+                           value="{{ (cliente_paciente.Producto or '')|safe_unicode }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Máximo 50 caracteres</p>
+                </div>
+                
+                <div>
+                    <label for="numero_contrato" class="block text-sm font-medium text-gray-700 mb-2">
+                        Número de Contrato
+                    </label>
+                    <input type="text" id="numero_contrato" name="numero_contrato"
+                           maxlength="50" placeholder="Ej: CON001234"
+                           value="{{ (cliente_paciente.NumeroContrato or '')|safe_unicode }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Máximo 50 caracteres</p>
+                </div>
+            </div>
+
+            <!-- Código de Plan y Nivel -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="codigo_plan" class="block text-sm font-medium text-gray-700 mb-2">
+                        Código de Plan
+                    </label>
+                    <input type="text" id="codigo_plan" name="codigo_plan"
+                           maxlength="50" placeholder="Ej: PLAN001"
+                           value="{{ (cliente_paciente.CodigoPlan or '')|safe_unicode }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Máximo 50 caracteres</p>
+                </div>
+                
+                <div>
+                    <label for="nivel" class="block text-sm font-medium text-gray-700 mb-2">
+                        Nivel
+                    </label>
+                    <input type="text" id="nivel" name="nivel"
+                           maxlength="50" placeholder="Ej: Básico, Intermedio, Avanzado"
+                           value="{{ (cliente_paciente.Nivel or '')|safe_unicode }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Máximo 50 caracteres</p>
+                </div>
+            </div>
+
+            <!-- Estado -->
+            <div>
+                <label class="flex items-center">
+                    <input type="checkbox" name="activo" value="1" 
+                           {% if cliente_paciente.Activo %}checked{% endif %}
+                           class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                    <span class="ml-2 text-sm text-gray-700">Cliente Paciente Activo</span>
+                </label>
+                <p class="text-sm text-gray-500 mt-1">Desmarca esta opción para desactivar el cliente paciente</p>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                <a href="{{ url_for('main.listar_clientes_pacientes') }}" 
+                   class="btn-secondary">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save mr-2"></i>Actualizar Cliente Paciente
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    
+    form.addEventListener('submit', function(e) {
+        const cedulaCliente = document.getElementById('cedula_cliente').value.trim();
+        const cedulaPaciente = document.getElementById('cedula_paciente').value.trim();
+        const numeroPersona = document.getElementById('numero_persona').value.trim();
+        
+        if (!cedulaCliente) {
+            e.preventDefault();
+            alert('La cédula del cliente es obligatoria');
+            document.getElementById('cedula_cliente').focus();
+            return;
+        }
+        
+        if (!cedulaPaciente) {
+            e.preventDefault();
+            alert('La cédula del paciente es obligatoria');
+            document.getElementById('cedula_paciente').focus();
+            return;
+        }
+        
+        if (!numeroPersona) {
+            e.preventDefault();
+            alert('El número de persona es obligatorio');
+            document.getElementById('numero_persona').focus();
+            return;
+        }
+        
+        if (cedulaCliente.length > 20) {
+            e.preventDefault();
+            alert('La cédula del cliente no puede tener más de 20 caracteres');
+            document.getElementById('cedula_cliente').focus();
+            return;
+        }
+        
+        if (cedulaPaciente.length > 20) {
+            e.preventDefault();
+            alert('La cédula del paciente no puede tener más de 20 caracteres');
+            document.getElementById('cedula_paciente').focus();
+            return;
+        }
+        
+        if (numeroPersona.length > 50) {
+            e.preventDefault();
+            alert('El número de persona no puede tener más de 50 caracteres');
+            document.getElementById('numero_persona').focus();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

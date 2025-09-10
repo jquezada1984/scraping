@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Campo de Captura - {{ campo.NombreCampo }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6">
+        <div class="flex items-center mb-4">
+            <a href="{{ url_for('main.listar_informacion_capturada', id_url=campo.IdUrl) }}" class="text-blue-600 hover:text-blue-800 mr-2">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="text-3xl font-bold text-gray-900">Editar Campo de Captura</h1>
+        </div>
+        <p class="text-gray-600">{{ campo.NombreCampo }}</p>
+    </div>
+
+    <div class="card">
+        <form method="POST" class="space-y-6">
+            <!-- Información del campo -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="nombre_campo" class="block text-sm font-medium text-gray-700 mb-2">
+                        Nombre del Campo <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="nombre_campo" name="nombre_campo" required
+                           maxlength="100" placeholder="Ej: Número de Póliza, Fecha de Nacimiento"
+                           value="{{ campo.NombreCampo }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Nombre descriptivo del campo</p>
+                </div>
+                
+                <div>
+                    <label for="tipo_campo" class="block text-sm font-medium text-gray-700 mb-2">
+                        Tipo de Campo <span class="text-red-500">*</span>
+                    </label>
+                    <select id="tipo_campo" name="tipo_campo" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Seleccionar tipo...</option>
+                        <option value="text" {% if campo.TipoCampo == 'text' %}selected{% endif %}>Texto</option>
+                        <option value="email" {% if campo.TipoCampo == 'email' %}selected{% endif %}>Email</option>
+                        <option value="number" {% if campo.TipoCampo == 'number' %}selected{% endif %}>Número</option>
+                        <option value="date" {% if campo.TipoCampo == 'date' %}selected{% endif %}>Fecha</option>
+                        <option value="select" {% if campo.TipoCampo == 'select' %}selected{% endif %}>Lista desplegable</option>
+                        <option value="checkbox" {% if campo.TipoCampo == 'checkbox' %}selected{% endif %}>Casilla de verificación</option>
+                        <option value="radio" {% if campo.TipoCampo == 'radio' %}selected{% endif %}>Botón de radio</option>
+                        <option value="textarea" {% if campo.TipoCampo == 'textarea' %}selected{% endif %}>Área de texto</option>
+                        <option value="file" {% if campo.TipoCampo == 'file' %}selected{% endif %}>Archivo</option>
+                    </select>
+                    <p class="text-sm text-gray-500 mt-1">Tipo de entrada del campo</p>
+                </div>
+            </div>
+
+            <!-- Selector CSS -->
+            <div>
+                <label for="selector_css" class="block text-sm font-medium text-gray-700 mb-2">
+                    Selector CSS <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="selector_css" name="selector_css" required
+                       maxlength="500" placeholder="Ej: #numero-poliza, .campo-fecha, input[name='email']"
+                       value="{{ campo.SelectorCSS }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-sm text-gray-500 mt-1">Selector CSS para identificar el elemento en la página</p>
+            </div>
+
+            <!-- Botón de Envío -->
+            <div>
+                <label for="boton_envio" class="block text-sm font-medium text-gray-700 mb-2">
+                    Botón de Envío <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="boton_envio" name="boton_envio" required
+                       maxlength="500" placeholder="Ej: #btn-enviar, .submit-button, button[type='submit']"
+                       value="{{ campo.BotonEnvio }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <p class="text-sm text-gray-500 mt-1">Selector CSS del botón que enviará el formulario después de llenar todos los campos</p>
+            </div>
+
+            <!-- Valor por defecto -->
+            <div>
+                <label for="valor_campo" class="block text-sm font-medium text-gray-700 mb-2">
+                    Valor por Defecto
+                </label>
+                <textarea id="valor_campo" name="valor_campo" rows="3"
+                          placeholder="Valor que se escribirá automáticamente en el campo (opcional)"
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ campo.ValorCampo or '' }}</textarea>
+                <p class="text-sm text-gray-500 mt-1">Valor que se llenará automáticamente (dejar vacío si no aplica)</p>
+            </div>
+
+            <!-- Orden y obligatorio -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="orden" class="block text-sm font-medium text-gray-700 mb-2">
+                        Orden <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" id="orden" name="orden" required min="1" 
+                           value="{{ campo.Orden }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">Orden en que se llenará este campo</p>
+                </div>
+                
+                <div>
+                    <label class="flex items-center mt-6">
+                        <input type="checkbox" name="obligatorio" value="1" 
+                               {% if campo.Obligatorio %}checked{% endif %}
+                               class="rounded border-gray-300 text-blue-600 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                        <span class="ml-2 text-sm text-gray-700">Campo Obligatorio</span>
+                    </label>
+                    <p class="text-sm text-gray-500 mt-1">Marcar si este campo es obligatorio para continuar</p>
+                </div>
+            </div>
+
+            <!-- Ejemplos de selectores -->
+            <div class="bg-blue-50 p-4 rounded-lg">
+                <h4 class="text-sm font-medium text-blue-900 mb-2">
+                    <i class="fas fa-info-circle mr-1"></i>Ejemplos de Selectores CSS
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="font-medium text-blue-800">Por ID:</p>
+                        <code class="text-blue-700">#numero-poliza</code>
+                    </div>
+                    <div>
+                        <p class="font-medium text-blue-800">Por Clase:</p>
+                        <code class="text-blue-700">.campo-fecha</code>
+                    </div>
+                    <div>
+                        <p class="font-medium text-blue-800">Por Atributo:</p>
+                        <code class="text-blue-700">input[name="email"]</code>
+                    </div>
+                    <div>
+                        <p class="font-medium text-blue-800">Por Tipo:</p>
+                        <code class="text-blue-700">input[type="text"]</code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                <a href="{{ url_for('main.listar_informacion_capturada', id_url=campo.IdUrl) }}" 
+                   class="btn-secondary">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save mr-2"></i>Actualizar Campo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    
+    form.addEventListener('submit', function(e) {
+        const nombreCampo = document.getElementById('nombre_campo').value.trim();
+        const tipoCampo = document.getElementById('tipo_campo').value;
+        const selectorCSS = document.getElementById('selector_css').value.trim();
+        const botonEnvio = document.getElementById('boton_envio').value.trim();
+        const orden = document.getElementById('orden').value;
+        
+        if (!nombreCampo) {
+            e.preventDefault();
+            alert('El nombre del campo es obligatorio');
+            document.getElementById('nombre_campo').focus();
+            return;
+        }
+        
+        if (!tipoCampo) {
+            e.preventDefault();
+            alert('Debe seleccionar un tipo de campo');
+            document.getElementById('tipo_campo').focus();
+            return;
+        }
+        
+        if (!selectorCSS) {
+            e.preventDefault();
+            alert('El selector CSS es obligatorio');
+            document.getElementById('selector_css').focus();
+            return;
+        }
+        
+        if (!botonEnvio) {
+            e.preventDefault();
+            alert('El botón de envío es obligatorio');
+            document.getElementById('boton_envio').focus();
+            return;
+        }
+        
+        if (!orden || orden < 1) {
+            e.preventDefault();
+            alert('El orden debe ser un número mayor a 0');
+            document.getElementById('orden').focus();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

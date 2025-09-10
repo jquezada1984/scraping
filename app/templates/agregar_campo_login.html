@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Agregar Campo de Login - {{ url_automatizacion.nombre }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center mb-4">
+            <a href="{{ url_for('main.ver_url', id_url=url_automatizacion.id) }}" class="text-blue-600 hover:text-blue-800 mr-3">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="text-3xl font-bold text-gray-900">Agregar Campo de Login</h1>
+        </div>
+        <p class="text-gray-600">Configura un campo para el formulario de login de "{{ url_automatizacion.nombre }}"</p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="card">
+        <form method="POST" class="space-y-6">
+            <!-- Selector CSS -->
+            <div>
+                <label for="selector_html" class="form-label">
+                    <i class="fas fa-code mr-2"></i>Selector CSS
+                </label>
+                <input type="text" 
+                       id="selector_html" 
+                       name="selector_html" 
+                       class="form-input" 
+                       placeholder="Ej: #username, input[name='email'], .login-input"
+                       required>
+                <p class="mt-1 text-sm text-gray-500">Selector CSS para identificar el campo en la página</p>
+            </div>
+
+            <!-- Valor Dinámico -->
+            <div>
+                <label for="valor_dinamico" class="form-label">
+                    <i class="fas fa-key mr-2"></i>Valor del Campo
+                </label>
+                <input type="text" 
+                       id="valor_dinamico" 
+                       name="valor_dinamico" 
+                       class="form-input" 
+                       placeholder="Ej: usuario@ejemplo.com">
+                <p class="mt-1 text-sm text-gray-500">Valor que se escribirá en el campo (opcional)</p>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-blue-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-blue-800">Tipos de Selectores CSS</h3>
+                        <div class="mt-2 text-sm text-blue-700">
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>ID:</strong> #username, #password</li>
+                                <li><strong>Clase:</strong> .email-input, .login-field</li>
+                                <li><strong>Atributo:</strong> input[name='email'], input[type='password']</li>
+                                <li><strong>Combinado:</strong> form.login-form input[name='username']</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                <button type="submit" class="btn-primary flex-1">
+                    <i class="fas fa-save mr-2"></i>Agregar Campo
+                </button>
+                <a href="{{ url_for('main.ver_url', id_url=url_automatizacion.id) }}" class="btn-secondary flex-1 text-center">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Ejemplos de campos comunes -->
+    <div class="mt-8 card">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>Ejemplos de Campos Comunes
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Campo de Usuario</h4>
+                <div class="space-y-2 text-sm">
+                    <div><strong>Selector:</strong> <code class="bg-gray-100 px-1 rounded">#username</code></div>
+                    <div><strong>Valor:</strong> <code class="bg-gray-100 px-1 rounded">usuario@ejemplo.com</code></div>
+                </div>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Campo de Contraseña</h4>
+                <div class="space-y-2 text-sm">
+                    <div><strong>Selector:</strong> <code class="bg-gray-100 px-1 rounded">#password</code></div>
+                    <div><strong>Valor:</strong> <code class="bg-gray-100 px-1 rounded">mi_contraseña</code></div>
+                </div>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Campo de Email</h4>
+                <div class="space-y-2 text-sm">
+                    <div><strong>Selector:</strong> <code class="bg-gray-100 px-1 rounded">input[type='email']</code></div>
+                    <div><strong>Valor:</strong> <code class="bg-gray-100 px-1 rounded">usuario@gmail.com</code></div>
+                </div>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Campo de Teléfono</h4>
+                <div class="space-y-2 text-sm">
+                    <div><strong>Selector:</strong> <code class="bg-gray-100 px-1 rounded">input[name='phone']</code></div>
+                    <div><strong>Valor:</strong> <code class="bg-gray-100 px-1 rounded">+1234567890</code></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cómo encontrar selectores -->
+    <div class="mt-8 card">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            <i class="fas fa-search mr-2 text-green-500"></i>Cómo Encontrar Selectores CSS
+        </h3>
+        <div class="space-y-4">
+            <div class="flex items-start">
+                <div class="flex-shrink-0 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-green-600 font-bold text-sm">1</span>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">Inspeccionar Elemento</h4>
+                    <p class="text-sm text-gray-600">Haz clic derecho en el campo y selecciona "Inspeccionar elemento"</p>
+                </div>
+            </div>
+            <div class="flex items-start">
+                <div class="flex-shrink-0 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-green-600 font-bold text-sm">2</span>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">Buscar ID o Clase</h4>
+                    <p class="text-sm text-gray-600">Busca atributos id="..." o class="..." en el elemento HTML</p>
+                </div>
+            </div>
+            <div class="flex items-start">
+                <div class="flex-shrink-0 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-green-600 font-bold text-sm">3</span>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">Usar Selector Único</h4>
+                    <p class="text-sm text-gray-600">Elige el selector más específico y único para evitar conflictos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación del formulario
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const selectorInput = document.getElementById('selector_html');
+    
+    // Validar selector CSS
+    function validateSelector(input) {
+        const selector = input.value.trim();
+        if (selector && !isValidSelector(selector)) {
+            input.classList.add('border-red-500');
+            input.classList.remove('border-gray-300');
+        } else {
+            input.classList.remove('border-red-500');
+            input.classList.add('border-gray-300');
+        }
+    }
+    
+    function isValidSelector(selector) {
+        // Validación básica de selectores CSS
+        const validSelectors = /^[.#]?[a-zA-Z0-9_-]+(\[[a-zA-Z0-9_-]+(?:[~|^$*]?=.*?)?\])*$|^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*$|^[a-zA-Z0-9_-]+(\[[a-zA-Z0-9_-]+(?:[~|^$*]?=.*?)?\])*$/;
+        return validSelectors.test(selector) || selector.includes('[') || selector.includes(']');
+    }
+    
+    selectorInput.addEventListener('blur', () => validateSelector(selectorInput));
+    
+    form.addEventListener('submit', function(e) {
+        if (!isValidSelector(selectorInput.value.trim())) {
+            e.preventDefault();
+            alert('Por favor, ingresa un selector CSS válido');
+            selectorInput.focus();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %} 

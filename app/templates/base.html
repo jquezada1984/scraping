@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Automatización Web{% endblock %}</title>
+    
+    <!-- Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuración personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Estilos personalizados adicionales */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .btn-primary {
+            @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+        }
+        
+        .btn-secondary {
+            @apply bg-gray-600 hover:bg-gray-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+        }
+        
+        .btn-danger {
+            @apply bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+        }
+        
+        .btn-success {
+            @apply bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+        }
+        
+        .form-input {
+            @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+        }
+        
+        .form-label {
+            @apply block text-sm font-medium text-gray-700 mb-2;
+        }
+        
+        .card {
+            @apply bg-white rounded-lg shadow-md border border-gray-200 p-6;
+        }
+        
+        /* Estilos para el menú dropdown */
+        .group:hover .group-hover\:opacity-100 {
+            opacity: 1;
+        }
+        
+        .group:hover .group-hover\:visible {
+            visibility: visible;
+        }
+        
+        /* Animación para el icono de dropdown */
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+        
+        /* Mejoras para el menú móvil */
+        .mobile-dropdown-content {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-robot text-blue-600 text-2xl mr-3"></i>
+                    <h1 class="text-xl font-bold text-gray-900">Sistema de Automatización Web</h1>
+                </div>
+                <!-- Botón menú móvil -->
+                <button id="mobile-menu-button" class="md:hidden text-gray-600 hover:text-blue-600 transition-colors duration-200">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <nav class="hidden md:flex space-x-8">
+                    <!-- Menú Inicio -->
+                    <a href="{{ url_for('main.index') }}" class="text-gray-600 hover:text-blue-600 transition-colors duration-200">
+                        <i class="fas fa-home mr-2"></i>Inicio
+                    </a>
+                    
+                    <!-- Menú Scraping con Dropdown -->
+                    <div class="relative group">
+                        <button class="text-gray-600 hover:text-blue-600 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-spider mr-2"></i>Scraping
+                            <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
+                            <div class="py-2">
+                                <a href="{{ url_for('main.crear_url') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                                    <i class="fas fa-plus mr-2"></i>Nueva URL
+                                </a>
+                                <a href="{{ url_for('main.listar_sucursales') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                                    <i class="fas fa-building mr-2"></i>Sucursales
+                                </a>
+                                                                                  <a href="{{ url_for('main.listar_clientes_pacientes') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                               <i class="fas fa-user-injured mr-2"></i>Clientes Pacientes
+                           </a>
+                           <a href="{{ url_for('main.listar_consultas_polizas') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                               <i class="fas fa-search mr-2"></i>Consultas Pólizas
+                           </a>
+                       <a href="{{ url_for('main.listar_consultas_polizas') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                           <i class="fas fa-search mr-2"></i>Consultas Pólizas
+                       </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Menú Reporte con Dropdown -->
+                    <div class="relative group">
+                        <button class="text-gray-600 hover:text-blue-600 transition-colors duration-200 flex items-center">
+                            <i class="fas fa-chart-bar mr-2"></i>Reporte
+                            <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="absolute left-0 mt-2 w-56 bg-white rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
+                            <div class="py-2">
+                                <a href="{{ url_for('main.listar_columnas_disponibles') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                                    <i class="fas fa-list mr-2"></i>Columnas Disponibles
+                                </a>
+                                <a href="{{ url_for('main.disenador_reportes') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors duration-200">
+                                    <i class="fas fa-chart-line mr-2"></i>Diseñador Reportes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Menú móvil -->
+    <div id="mobile-menu" class="md:hidden bg-white border-b border-gray-200 hidden">
+        <div class="px-4 py-2 space-y-1">
+            <!-- Inicio -->
+            <a href="{{ url_for('main.index') }}" class="block px-3 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-md transition-colors duration-200">
+                <i class="fas fa-home mr-2"></i>Inicio
+            </a>
+            
+            <!-- Scraping -->
+            <div class="mobile-dropdown">
+                <button class="mobile-dropdown-toggle w-full text-left px-3 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-md transition-colors duration-200 flex items-center justify-between">
+                    <span><i class="fas fa-spider mr-2"></i>Scraping</span>
+                    <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                </button>
+                <div class="mobile-dropdown-content hidden pl-4 space-y-1">
+                    <a href="{{ url_for('main.crear_url') }}" class="block px-3 py-2 text-sm text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md transition-colors duration-200">
+                        <i class="fas fa-plus mr-2"></i>Nueva URL
+                    </a>
+                    <a href="{{ url_for('main.listar_sucursales') }}" class="block px-3 py-2 text-sm text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md transition-colors duration-200">
+                        <i class="fas fa-building mr-2"></i>Sucursales
+                    </a>
+                    <a href="{{ url_for('main.listar_clientes_pacientes') }}" class="block px-3 py-2 text-sm text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md transition-colors duration-200">
+                        <i class="fas fa-user-injured mr-2"></i>Clientes Pacientes
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Reporte -->
+            <div class="mobile-dropdown">
+                <button class="mobile-dropdown-toggle w-full text-left px-3 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-md transition-colors duration-200 flex items-center justify-between">
+                    <span><i class="fas fa-chart-bar mr-2"></i>Reporte</span>
+                    <i class="fas fa-chevron-down text-xs transition-transform duration-200"></i>
+                </button>
+                <div class="mobile-dropdown-content hidden pl-4 space-y-1">
+                    <a href="{{ url_for('main.listar_columnas_disponibles') }}" class="block px-3 py-2 text-sm text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md transition-colors duration-200">
+                        <i class="fas fa-list mr-2"></i>Columnas Disponibles
+                    </a>
+                    <a href="{{ url_for('main.disenador_reportes') }}" class="block px-3 py-2 text-sm text-gray-600 hover:bg-blue-50 hover:text-blue-600 rounded-md transition-colors duration-200">
+                        <i class="fas fa-chart-line mr-2"></i>Diseñador Reportes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="mb-6 space-y-2">
+                    {% for category, message in messages %}
+                        <div class="fade-in p-4 rounded-lg border-l-4 {% if category == 'error' %}bg-red-50 border-red-400 text-red-700{% elif category == 'success' %}bg-green-50 border-green-400 text-green-700{% elif category == 'info' %}bg-blue-50 border-blue-400 text-blue-700{% else %}bg-gray-50 border-gray-400 text-gray-700{% endif %}">
+                            <div class="flex items-center">
+                                {% if category == 'error' %}
+                                    <i class="fas fa-exclamation-circle mr-2"></i>
+                                {% elif category == 'success' %}
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                {% elif category == 'info' %}
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                {% else %}
+                                    <i class="fas fa-info-circle mr-2"></i>
+                                {% endif %}
+                                {{ message }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Page Content -->
+        <div class="fade-in">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center text-gray-500 text-sm">
+                <p>&copy; 2024 Sistema de Automatización Web. Desarrollado Media Global</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript adicional -->
+    <script>
+        // Auto-hide flash messages after 5 seconds
+        setTimeout(function() {
+            const flashMessages = document.querySelectorAll('.fade-in');
+            flashMessages.forEach(function(message) {
+                if (message.classList.contains('bg-red-50') || 
+                    message.classList.contains('bg-green-50') || 
+                    message.classList.contains('bg-blue-50')) {
+                    message.style.opacity = '0';
+                    setTimeout(function() {
+                        message.remove();
+                    }, 500);
+                }
+            });
+        }, 5000);
+
+        // Confirmación para acciones destructivas
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteButtons = document.querySelectorAll('[data-confirm]');
+            deleteButtons.forEach(function(button) {
+                button.addEventListener('click', function(e) {
+                    const message = this.getAttribute('data-confirm');
+                    if (!confirm(message)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            // Menú móvil
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileMenuButton && mobileMenu) {
+                mobileMenuButton.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+
+            // Dropdowns móviles
+            const mobileDropdownToggles = document.querySelectorAll('.mobile-dropdown-toggle');
+            mobileDropdownToggles.forEach(function(toggle) {
+                toggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const dropdown = this.closest('.mobile-dropdown');
+                    const content = dropdown.querySelector('.mobile-dropdown-content');
+                    const icon = this.querySelector('.fa-chevron-down');
+                    
+                    // Cerrar otros dropdowns
+                    document.querySelectorAll('.mobile-dropdown-content').forEach(function(otherContent) {
+                        if (otherContent !== content) {
+                            otherContent.classList.add('hidden');
+                            otherContent.previousElementSibling.querySelector('.fa-chevron-down').classList.remove('rotate-180');
+                        }
+                    });
+                    
+                    // Toggle actual dropdown
+                    content.classList.toggle('hidden');
+                    icon.classList.toggle('rotate-180');
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

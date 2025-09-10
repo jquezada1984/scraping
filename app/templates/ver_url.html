@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}{{ url_automatizacion.nombre }} - Detalles{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+        <div>
+            <div class="flex items-center mb-2">
+                <a href="{{ url_for('main.index') }}" class="text-blue-600 hover:text-blue-800 mr-3">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <h1 class="text-3xl font-bold text-gray-900">{{ url_automatizacion.nombre }}</h1>
+            </div>
+            {% if url_automatizacion.descripcion %}
+                <p class="text-gray-600">{{ url_automatizacion.descripcion }}</p>
+            {% endif %}
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 mt-4 sm:mt-0">
+            <button id="edit-url-btn" class="btn-primary">
+                <i class="fas fa-edit mr-2"></i>Editar URL
+            </button>
+            <a href="{{ url_for('main.ejecutar', id_url=url_automatizacion.id) }}" class="btn-success">
+                <i class="fas fa-play mr-2"></i>Ejecutar
+            </a>
+            <a href="{{ url_for('main.listar_informacion_capturada', id_url=url_automatizacion.id) }}" class="btn-secondary">
+                <i class="fas fa-list mr-2"></i>Información a Capturar
+            </a>
+            <a href="{{ url_for('main.agregar_campo_login', id_url=url_automatizacion.id) }}" class="btn-secondary">
+                <i class="fas fa-keyboard mr-2"></i>Agregar Campo
+            </a>
+            <a href="{{ url_for('main.agregar_accion', id_url=url_automatizacion.id) }}" class="btn-secondary">
+                <i class="fas fa-mouse-pointer mr-2"></i>Agregar Acción
+            </a>
+        </div>
+    </div>
+
+    <!-- Información de la URL -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Detalles de la automatización -->
+        <div class="card">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                <i class="fas fa-info-circle mr-2 text-blue-500"></i>Información de la Automatización
+            </h3>
+            
+            <!-- Vista de solo lectura -->
+            <div id="url-info-view" class="space-y-4">
+                <div>
+                    <label class="text-sm font-medium text-gray-500">Nombre</label>
+                    <p class="text-sm text-gray-900">{{ url_automatizacion.nombre }}</p>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-gray-500">URL de Login</label>
+                    <p class="text-sm text-gray-900 break-all">{{ url_automatizacion.url_login }}</p>
+                </div>
+                {% if url_automatizacion.url_destino %}
+                <div>
+                    <label class="text-sm font-medium text-gray-500">URL de Destino</label>
+                    <p class="text-sm text-gray-900 break-all">{{ url_automatizacion.url_destino }}</p>
+                </div>
+                {% endif %}
+                {% if url_automatizacion.descripcion %}
+                <div>
+                    <label class="text-sm font-medium text-gray-500">Descripción</label>
+                    <p class="text-sm text-gray-900">{{ url_automatizacion.descripcion }}</p>
+                </div>
+                {% endif %}
+                <div>
+                    <label class="text-sm font-medium text-gray-500">Fecha de Creación</label>
+                    <p class="text-sm text-gray-900">
+                        {{ url_automatizacion.fecha_creacion.strftime('%d/%m/%Y %H:%M') if url_automatizacion.fecha_creacion else 'N/A' }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Formulario de edición -->
+            <form id="url-edit-form" method="POST" action="{{ url_for('main.editar_url', id_url=url_automatizacion.id) }}" class="space-y-4 hidden">
+                <div>
+                    <label for="nombre" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                    <input type="text" id="nombre" name="nombre" value="{{ url_automatizacion.nombre }}" required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="url_login" class="block text-sm font-medium text-gray-700 mb-1">URL de Login</label>
+                    <input type="url" id="url_login" name="url_login" value="{{ url_automatizacion.url_login }}" required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="url_destino" class="block text-sm font-medium text-gray-700 mb-1">URL de Destino (opcional)</label>
+                    <input type="url" id="url_destino" name="url_destino" value="{{ url_automatizacion.url_destino or '' }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label for="descripcion" class="block text-sm font-medium text-gray-700 mb-1">Descripción (opcional)</label>
+                    <textarea id="descripcion" name="descripcion" rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">{{ url_automatizacion.descripcion or '' }}</textarea>
+                </div>
+                <div class="flex justify-end space-x-2 pt-4">
+                    <button type="button" id="cancel-edit-btn" class="btn-secondary">
+                        <i class="fas fa-times mr-2"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save mr-2"></i>Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="card">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                <i class="fas fa-chart-bar mr-2 text-green-500"></i>Estadísticas
+            </h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="text-center p-4 bg-blue-50 rounded-lg">
+                    <div class="text-2xl font-bold text-blue-600">{{ url_automatizacion.campos_login|length }}</div>
+                    <div class="text-sm text-blue-600">Campos de Login</div>
+                </div>
+                <div class="text-center p-4 bg-green-50 rounded-lg">
+                    <div class="text-2xl font-bold text-green-600">{{ url_automatizacion.acciones_post_login|length }}</div>
+                    <div class="text-sm text-green-600">Acciones Post-Login</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Campos de Login -->
+    <div class="card">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-medium text-gray-900">
+                <i class="fas fa-keyboard mr-2 text-blue-500"></i>Campos de Login
+            </h3>
+            <a href="{{ url_for('main.agregar_campo_login', id_url=url_automatizacion.id) }}" class="btn-primary">
+                <i class="fas fa-plus mr-2"></i>Agregar Campo
+            </a>
+        </div>
+        
+        {% if url_automatizacion.campos_login %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Selector CSS
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Valor
+                            </th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for campo in url_automatizacion.campos_login %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <code class="text-sm bg-gray-100 px-2 py-1 rounded">{{ campo.selector_html }}</code>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-sm text-gray-900">{{ campo.valor_dinamico or 'N/A' }}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <form method="POST" action="{{ url_for('main.eliminar_campo', id_campo=campo.id) }}" 
+                                      class="inline" data-confirm="¿Estás seguro de que quieres eliminar este campo?">
+                                    <button type="submit" class="text-red-600 hover:text-red-900">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 mb-4">
+                    <i class="fas fa-keyboard text-gray-400 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No hay campos de login configurados</h3>
+                <p class="text-gray-500 mb-4">Agrega campos para completar el formulario de login</p>
+                <a href="{{ url_for('main.agregar_campo_login', id_url=url_automatizacion.id) }}" class="btn-primary">
+                    <i class="fas fa-plus mr-2"></i>Agregar Primer Campo
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Acciones Post-Login -->
+    <div class="card">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-medium text-gray-900">
+                <i class="fas fa-mouse-pointer mr-2 text-green-500"></i>Acciones Post-Login
+            </h3>
+            <a href="{{ url_for('main.agregar_accion', id_url=url_automatizacion.id) }}" class="btn-primary">
+                <i class="fas fa-plus mr-2"></i>Agregar Acción
+            </a>
+        </div>
+        
+        {% if url_automatizacion.acciones_post_login %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Tipo
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Selector CSS
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Valor
+                            </th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for accion in url_automatizacion.acciones_post_login %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                    {% if accion.tipo_accion == 'click' %}bg-blue-100 text-blue-800
+                                    {% elif accion.tipo_accion == 'fill' %}bg-green-100 text-green-800
+                                    {% elif accion.tipo_accion == 'upload' %}bg-purple-100 text-purple-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    <i class="fas {% if accion.tipo_accion == 'click' %}fa-mouse-pointer
+                                                 {% elif accion.tipo_accion == 'fill' %}fa-keyboard
+                                                 {% elif accion.tipo_accion == 'upload' %}fa-upload
+                                                 {% else %}fa-cog{% endif %} mr-1"></i>
+                                    {{ accion.tipo_accion|title }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <code class="text-sm bg-gray-100 px-2 py-1 rounded">{{ accion.selector_html }}</code>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="text-sm text-gray-900">{{ accion.valor_dinamico or 'N/A' }}</span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <form method="POST" action="{{ url_for('main.eliminar_accion', id_accion=accion.id) }}" 
+                                      class="inline" data-confirm="¿Estás seguro de que quieres eliminar esta acción?">
+                                    <button type="submit" class="text-red-600 hover:text-red-900">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 mb-4">
+                    <i class="fas fa-mouse-pointer text-gray-400 text-xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No hay acciones post-login configuradas</h3>
+                <p class="text-gray-500 mb-4">Agrega acciones para completar la automatización</p>
+                <a href="{{ url_for('main.agregar_accion', id_url=url_automatizacion.id) }}" class="btn-primary">
+                    <i class="fas fa-plus mr-2"></i>Agregar Primera Acción
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const editBtn = document.getElementById('edit-url-btn');
+    const cancelBtn = document.getElementById('cancel-edit-btn');
+    const urlInfoView = document.getElementById('url-info-view');
+    const urlEditForm = document.getElementById('url-edit-form');
+    
+    // Mostrar formulario de edición
+    editBtn.addEventListener('click', function() {
+        urlInfoView.classList.add('hidden');
+        urlEditForm.classList.remove('hidden');
+        editBtn.classList.add('hidden');
+    });
+    
+    // Cancelar edición
+    cancelBtn.addEventListener('click', function() {
+        urlInfoView.classList.remove('hidden');
+        urlEditForm.classList.add('hidden');
+        editBtn.classList.remove('hidden');
+    });
+    
+    // Validación del formulario
+    urlEditForm.addEventListener('submit', function(e) {
+        const nombre = document.getElementById('nombre').value.trim();
+        const urlLogin = document.getElementById('url_login').value.trim();
+        
+        if (!nombre) {
+            e.preventDefault();
+            alert('El nombre es obligatorio');
+            document.getElementById('nombre').focus();
+            return;
+        }
+        
+        if (!urlLogin) {
+            e.preventDefault();
+            alert('La URL de login es obligatoria');
+            document.getElementById('url_login').focus();
+            return;
+        }
+        
+        // Validar formato de URL
+        try {
+            new URL(urlLogin);
+        } catch {
+            e.preventDefault();
+            alert('La URL de login debe tener un formato válido (ej: https://ejemplo.com)');
+            document.getElementById('url_login').focus();
+            return;
+        }
+        
+        const urlDestino = document.getElementById('url_destino').value.trim();
+        if (urlDestino) {
+            try {
+                new URL(urlDestino);
+            } catch {
+                e.preventDefault();
+                alert('La URL de destino debe tener un formato válido (ej: https://ejemplo.com)');
+                document.getElementById('url_destino').focus();
+                return;
+            }
+        }
+    });
+});
+</script>
+{% endblock %} 

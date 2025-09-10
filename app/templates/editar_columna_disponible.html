@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Columna Disponible{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="flex items-center mb-6">
+            <a href="{{ url_for('main.listar_columnas_disponibles') }}" 
+               class="text-blue-600 hover:text-blue-800 font-medium mr-4">
+                ← Volver
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800">Editar Columna Disponible</h1>
+        </div>
+
+        <div class="bg-white shadow-md rounded-lg p-6">
+            <form method="POST" class="space-y-6">
+                <div>
+                    <label for="nombre_columna_bd" class="block text-sm font-medium text-gray-700 mb-2">
+                        Nombre de Columna en BD *
+                    </label>
+                    <input type="text" 
+                           id="nombre_columna_bd" 
+                           name="nombre_columna_bd" 
+                           value="{{ columna.nombre_columna_bd }}"
+                           required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="Ej: nombre_usuario">
+                </div>
+
+                <div>
+                    <label for="tipo_dato" class="block text-sm font-medium text-gray-700 mb-2">
+                        Tipo de Dato *
+                    </label>
+                    <select id="tipo_dato" 
+                            name="tipo_dato" 
+                            required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Selecciona un tipo de dato</option>
+                        <optgroup label="Tipos de Texto">
+                            <option value="varchar" {% if columna.tipo_dato == 'varchar' %}selected{% endif %}>varchar</option>
+                            <option value="nvarchar" {% if columna.tipo_dato == 'nvarchar' %}selected{% endif %}>nvarchar</option>
+                            <option value="char" {% if columna.tipo_dato == 'char' %}selected{% endif %}>char</option>
+                            <option value="nchar" {% if columna.tipo_dato == 'nchar' %}selected{% endif %}>nchar</option>
+                            <option value="text" {% if columna.tipo_dato == 'text' %}selected{% endif %}>text</option>
+                            <option value="ntext" {% if columna.tipo_dato == 'ntext' %}selected{% endif %}>ntext</option>
+                        </optgroup>
+                        <optgroup label="Tipos Numéricos">
+                            <option value="int" {% if columna.tipo_dato == 'int' %}selected{% endif %}>int</option>
+                            <option value="bigint" {% if columna.tipo_dato == 'bigint' %}selected{% endif %}>bigint</option>
+                            <option value="smallint" {% if columna.tipo_dato == 'smallint' %}selected{% endif %}>smallint</option>
+                            <option value="tinyint" {% if columna.tipo_dato == 'tinyint' %}selected{% endif %}>tinyint</option>
+                            <option value="decimal" {% if columna.tipo_dato == 'decimal' %}selected{% endif %}>decimal</option>
+                            <option value="numeric" {% if columna.tipo_dato == 'numeric' %}selected{% endif %}>numeric</option>
+                            <option value="float" {% if columna.tipo_dato == 'float' %}selected{% endif %}>float</option>
+                            <option value="real" {% if columna.tipo_dato == 'real' %}selected{% endif %}>real</option>
+                            <option value="money" {% if columna.tipo_dato == 'money' %}selected{% endif %}>money</option>
+                            <option value="smallmoney" {% if columna.tipo_dato == 'smallmoney' %}selected{% endif %}>smallmoney</option>
+                        </optgroup>
+                        <optgroup label="Tipos de Fecha">
+                            <option value="date" {% if columna.tipo_dato == 'date' %}selected{% endif %}>date</option>
+                            <option value="datetime" {% if columna.tipo_dato == 'datetime' %}selected{% endif %}>datetime</option>
+                            <option value="datetime2" {% if columna.tipo_dato == 'datetime2' %}selected{% endif %}>datetime2</option>
+                            <option value="smalldatetime" {% if columna.tipo_dato == 'smalldatetime' %}selected{% endif %}>smalldatetime</option>
+                        </optgroup>
+                        <optgroup label="Otros Tipos">
+                            <option value="bit" {% if columna.tipo_dato == 'bit' %}selected{% endif %}>bit</option>
+                            <option value="uniqueidentifier" {% if columna.tipo_dato == 'uniqueidentifier' %}selected{% endif %}>uniqueidentifier</option>
+                            <option value="binary" {% if columna.tipo_dato == 'binary' %}selected{% endif %}>binary</option>
+                            <option value="varbinary" {% if columna.tipo_dato == 'varbinary' %}selected{% endif %}>varbinary</option>
+                            <option value="image" {% if columna.tipo_dato == 'image' %}selected{% endif %}>image</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="descripcion" class="block text-sm font-medium text-gray-700 mb-2">
+                        Descripción
+                    </label>
+                    <textarea id="descripcion" 
+                              name="descripcion" 
+                              rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="Descripción opcional de la columna">{{ columna.descripcion or '' }}</textarea>
+                </div>
+
+                <div class="flex justify-end space-x-4">
+                    <a href="{{ url_for('main.listar_columnas_disponibles') }}" 
+                       class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                        Cancelar
+                    </a>
+                    <button type="submit" 
+                            class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                        Actualizar Columna
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const nombreColumna = document.getElementById('nombre_columna_bd').value.trim();
+        const tipoDato = document.getElementById('tipo_dato').value;
+        
+        if (!nombreColumna || !tipoDato) {
+            e.preventDefault();
+            alert('Por favor completa todos los campos obligatorios.');
+            return;
+        }
+        
+        // Validar formato del nombre de columna (solo letras, números y guiones bajos)
+        const columnaRegex = /^[a-zA-Z0-9_]+$/;
+        if (!columnaRegex.test(nombreColumna)) {
+            e.preventDefault();
+            alert('El nombre de columna solo puede contener letras, números y guiones bajos.');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %} 

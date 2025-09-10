@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Consulta en Lote - Pólizas{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="mb-6">
+        <div class="flex items-center mb-4">
+            <a href="{{ url_for('main.listar_consultas_polizas') }}" class="text-blue-600 hover:text-blue-800 mr-2">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="text-3xl font-bold text-gray-900">Consulta en Lote de Pólizas</h1>
+        </div>
+        <p class="text-gray-600">Envía múltiples consultas de pólizas a RabbitMQ</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Formulario de carga de archivo -->
+        <div class="card">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                <i class="fas fa-file-upload mr-2 text-blue-500"></i>Cargar Archivo
+            </h3>
+            <form method="POST" enctype="multipart/form-data" class="space-y-4">
+                <div>
+                    <label for="aseguradora" class="block text-sm font-medium text-gray-700 mb-2">
+                        Nombre de la Aseguradora <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="aseguradora" name="aseguradora" required
+                           value="PAN AMERICAN LIFE DE ECUADOR"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label for="archivo" class="block text-sm font-medium text-gray-700 mb-2">
+                        Archivo Excel/CSV <span class="text-red-500">*</span>
+                    </label>
+                    <input type="file" id="archivo" name="archivo" accept=".xlsx,.xls,.csv" required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <p class="text-sm text-gray-500 mt-1">El archivo debe contener columnas: cedula, nombre</p>
+                </div>
+                
+                <button type="submit" class="btn-primary w-full">
+                    <i class="fas fa-upload mr-2"></i>Procesar Archivo
+                </button>
+            </form>
+        </div>
+
+        <!-- Formulario manual -->
+        <div class="card">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                <i class="fas fa-edit mr-2 text-green-500"></i>Datos Manuales
+            </h3>
+            <form method="POST" id="form-manual" class="space-y-4">
+                <div>
+                    <label for="aseguradora-manual" class="block text-sm font-medium text-gray-700 mb-2">
+                        Nombre de la Aseguradora <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="aseguradora-manual" name="aseguradora" required
+                           value="PAN AMERICAN LIFE DE ECUADOR"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div id="clientes-container" class="space-y-3">
+                    <!-- Los clientes se agregarán dinámicamente -->
+                </div>
+                
+                <button type="button" onclick="agregarCliente()" class="btn-secondary w-full">
+                    <i class="fas fa-plus mr-2"></i>Agregar Cliente
+                </button>
+                
+                <button type="submit" class="btn-primary w-full">
+                    <i class="fas fa-paper-plane mr-2"></i>Enviar Consultas
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Datos de ejemplo -->
+    <div class="card mt-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>Datos de Ejemplo
+        </h3>
+        <div class="bg-yellow-50 p-4 rounded-lg">
+            <p class="text-sm text-yellow-800 mb-3">
+                <strong>Aseguradora:</strong> PAN AMERICAN LIFE DE ECUADOR
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div>
+                    <p class="font-medium text-yellow-800">Clientes de prueba:</p>
+                    <ul class="text-yellow-700 mt-1 space-y-1">
+                        <li>• 0927149617 - YURI MARGARITA MUÑOZ MACIAS</li>
+                        <li>• 0917203150 - PAULA AZAHARA VILLON GRIJALVA</li>
+                        <li>• 0918214693 - NANCY ROSALINA TUBAY LINO</li>
+                        <li>• 0912097342 - RONNAL EULOGIO MONTOYA ZAMORA</li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="font-medium text-yellow-800">Formato del archivo Excel/CSV:</p>
+                    <div class="bg-white p-2 rounded mt-1">
+                        <table class="text-xs w-full">
+                            <tr class="bg-gray-100">
+                                <td class="p-1 border">cedula</td>
+                                <td class="p-1 border">nombre</td>
+                            </tr>
+                            <tr>
+                                <td class="p-1 border">0927149617</td>
+                                <td class="p-1 border">YURI MARGARITA MUÑOZ MACIAS</td>
+                            </tr>
+                            <tr>
+                                <td class="p-1 border">0917203150</td>
+                                <td class="p-1 border">PAULA AZAHARA VILLON GRIJALVA</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón para cargar datos de ejemplo -->
+    <div class="card mt-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            <i class="fas fa-magic mr-2 text-purple-500"></i>Cargar Datos de Ejemplo
+        </h3>
+        <button onclick="cargarDatosEjemplo()" class="btn-secondary">
+            <i class="fas fa-download mr-2"></i>Cargar Datos de Prueba
+        </button>
+    </div>
+</div>
+
+<script>
+let clienteCount = 0;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Agregar primer cliente por defecto
+    agregarCliente();
+});
+
+function agregarCliente() {
+    clienteCount++;
+    const container = document.getElementById('clientes-container');
+    
+    const clienteDiv = document.createElement('div');
+    clienteDiv.className = 'grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-gray-50 rounded-lg';
+    clienteDiv.innerHTML = `
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Cédula</label>
+            <input type="text" name="cedula[]" required
+                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                   placeholder="Ej: 0927149617">
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+            <input type="text" name="nombre[]" required
+                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                   placeholder="Ej: YURI MARGARITA MUÑOZ MACIAS">
+        </div>
+        <div class="flex items-end">
+            <button type="button" onclick="eliminarCliente(this)" class="btn-danger w-full">
+                <i class="fas fa-trash mr-2"></i>Eliminar
+            </button>
+        </div>
+    `;
+    
+    container.appendChild(clienteDiv);
+}
+
+function eliminarCliente(button) {
+    const clienteDiv = button.closest('.grid');
+    clienteDiv.remove();
+}
+
+function cargarDatosEjemplo() {
+    const datosEjemplo = [
+        { cedula: '0927149617', nombre: 'YURI MARGARITA MUÑOZ MACIAS' },
+        { cedula: '0917203150', nombre: 'PAULA AZAHARA VILLON GRIJALVA' },
+        { cedula: '0918214693', nombre: 'NANCY ROSALINA TUBAY LINO' },
+        { cedula: '0912097342', nombre: 'RONNAL EULOGIO MONTOYA ZAMORA' }
+    ];
+    
+    // Limpiar contenedor
+    const container = document.getElementById('clientes-container');
+    container.innerHTML = '';
+    
+    // Agregar datos de ejemplo
+    datosEjemplo.forEach(dato => {
+        clienteCount++;
+        const clienteDiv = document.createElement('div');
+        clienteDiv.className = 'grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-gray-50 rounded-lg';
+        clienteDiv.innerHTML = `
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Cédula</label>
+                <input type="text" name="cedula[]" required value="${dato.cedula}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+                <input type="text" name="nombre[]" required value="${dato.nombre}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="flex items-end">
+                <button type="button" onclick="eliminarCliente(this)" class="btn-danger w-full">
+                    <i class="fas fa-trash mr-2"></i>Eliminar
+                </button>
+            </div>
+        `;
+        
+        container.appendChild(clienteDiv);
+    });
+    
+    // Mostrar mensaje de éxito
+    alert('✅ Datos de ejemplo cargados exitosamente');
+}
+
+// Validación del formulario manual
+document.getElementById('form-manual').addEventListener('submit', function(e) {
+    const cedulas = document.querySelectorAll('input[name="cedula[]"]');
+    const nombres = document.querySelectorAll('input[name="nombre[]"]');
+    
+    if (cedulas.length === 0) {
+        e.preventDefault();
+        alert('Debe agregar al menos un cliente');
+        return;
+    }
+    
+    for (let i = 0; i < cedulas.length; i++) {
+        if (!cedulas[i].value.trim() || !nombres[i].value.trim()) {
+            e.preventDefault();
+            alert('Todos los campos son obligatorios');
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}

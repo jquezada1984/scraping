@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Columna Disponible{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="flex items-center mb-6">
+            <a href="{{ url_for('main.listar_columnas_disponibles') }}" 
+               class="text-blue-600 hover:text-blue-800 font-medium mr-4">
+                ← Volver
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800">Crear Nueva Columna Disponible</h1>
+        </div>
+
+        <div class="bg-white shadow-md rounded-lg p-6">
+            <form method="POST" class="space-y-6">
+                <div>
+                    <label for="nombre_columna_bd" class="block text-sm font-medium text-gray-700 mb-2">
+                        Nombre de Columna en BD *
+                    </label>
+                    <input type="text" 
+                           id="nombre_columna_bd" 
+                           name="nombre_columna_bd" 
+                           required
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="Ej: nombre_usuario">
+                </div>
+
+                <div>
+                    <label for="tipo_dato" class="block text-sm font-medium text-gray-700 mb-2">
+                        Tipo de Dato *
+                    </label>
+                    <select id="tipo_dato" 
+                            name="tipo_dato" 
+                            required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <option value="">Selecciona un tipo de dato</option>
+                        <optgroup label="Tipos de Texto">
+                            <option value="varchar">varchar</option>
+                            <option value="nvarchar">nvarchar</option>
+                            <option value="char">char</option>
+                            <option value="nchar">nchar</option>
+                            <option value="text">text</option>
+                            <option value="ntext">ntext</option>
+                        </optgroup>
+                        <optgroup label="Tipos Numéricos">
+                            <option value="int">int</option>
+                            <option value="bigint">bigint</option>
+                            <option value="smallint">smallint</option>
+                            <option value="tinyint">tinyint</option>
+                            <option value="decimal">decimal</option>
+                            <option value="numeric">numeric</option>
+                            <option value="float">float</option>
+                            <option value="real">real</option>
+                            <option value="money">money</option>
+                            <option value="smallmoney">smallmoney</option>
+                        </optgroup>
+                        <optgroup label="Tipos de Fecha">
+                            <option value="date">date</option>
+                            <option value="datetime">datetime</option>
+                            <option value="datetime2">datetime2</option>
+                            <option value="smalldatetime">smalldatetime</option>
+                        </optgroup>
+                        <optgroup label="Otros Tipos">
+                            <option value="bit">bit</option>
+                            <option value="uniqueidentifier">uniqueidentifier</option>
+                            <option value="binary">binary</option>
+                            <option value="varbinary">varbinary</option>
+                            <option value="image">image</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="descripcion" class="block text-sm font-medium text-gray-700 mb-2">
+                        Descripción
+                    </label>
+                    <textarea id="descripcion" 
+                              name="descripcion" 
+                              rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="Descripción opcional de la columna"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-4">
+                    <a href="{{ url_for('main.listar_columnas_disponibles') }}" 
+                       class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                        Cancelar
+                    </a>
+                    <button type="submit" 
+                            class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                        Crear Columna
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const nombreColumna = document.getElementById('nombre_columna_bd').value.trim();
+        const tipoDato = document.getElementById('tipo_dato').value;
+        
+        if (!nombreColumna || !tipoDato) {
+            e.preventDefault();
+            alert('Por favor completa todos los campos obligatorios.');
+            return;
+        }
+        
+        // Validar formato del nombre de columna (solo letras, números y guiones bajos)
+        const columnaRegex = /^[a-zA-Z0-9_]+$/;
+        if (!columnaRegex.test(nombreColumna)) {
+            e.preventDefault();
+            alert('El nombre de columna solo puede contener letras, números y guiones bajos.');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %} 

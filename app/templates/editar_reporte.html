@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Reporte{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-6xl mx-auto">
+        <div class="flex items-center mb-6">
+            <a href="{{ url_for('main.disenador_reportes') }}" 
+               class="text-blue-600 hover:text-blue-800 font-medium mr-4">
+                ← Volver
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800">Editar Reporte</h1>
+        </div>
+
+        <form method="POST" id="formReporte">
+            <!-- Sección de Encabezado -->
+            <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Información del Reporte</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="nombre_reporte" class="block text-sm font-medium text-gray-700 mb-2">
+                            Nombre del Reporte *
+                        </label>
+                        <input type="text" 
+                               id="nombre_reporte" 
+                               name="nombre_reporte" 
+                               value="{{ reporte.nombre_reporte }}"
+                               required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                               placeholder="Ej: Reporte de Ventas Mensual">
+                    </div>
+                    <div>
+                        <label for="descripcion" class="block text-sm font-medium text-gray-700 mb-2">
+                            Descripción
+                        </label>
+                        <textarea id="descripcion" 
+                                  name="descripcion" 
+                                  rows="3"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                  placeholder="Descripción del reporte">{{ reporte.descripcion or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Selección de Columnas -->
+            <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Seleccionar Columnas Disponibles</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Lista de Columnas Disponibles -->
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-700 mb-3">Columnas Disponibles</h3>
+                        <div class="border border-gray-200 rounded-lg p-4 max-h-96 overflow-y-auto">
+                            {% if columnas_disponibles %}
+                                {% for columna in columnas_disponibles %}
+                                <div class="flex items-center space-x-3 mb-3 p-2 hover:bg-gray-50 rounded">
+                                    <input type="checkbox" 
+                                           id="columna_{{ columna.id_columna }}" 
+                                           name="columnas_seleccionadas" 
+                                           value="{{ columna.id_columna }}"
+                                           {% if columna.nombre_columna_bd in columnas_seleccionadas_ids %}checked{% endif %}
+                                           class="columna-checkbox h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded">
+                                    <label for="columna_{{ columna.id_columna }}" class="flex-1 text-sm text-gray-700">
+                                        {{ columna.nombre_columna_bd }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center text-gray-500 py-4">
+                                    No hay columnas disponibles. 
+                                    <a href="{{ url_for('main.crear_columna_disponible') }}" class="text-purple-600 hover:text-purple-800">
+                                        Crear columnas primero
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Columnas Seleccionadas -->
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-700 mb-3">Columnas del Reporte</h3>
+                        <div id="columnas-seleccionadas" class="border border-gray-200 rounded-lg p-4 min-h-96">
+                            {% if reporte.columnas_detalle %}
+                                {% for detalle in reporte.columnas_detalle|sort(attribute='orden') %}
+                                <div class="flex items-center space-x-3 mb-3 p-3 bg-purple-50 border border-purple-200 rounded cursor-move" data-columna-id="{{ detalle.nombre_columna_bd }}">
+                                    <div class="flex items-center space-x-2 flex-1">
+                                        <i class="fas fa-grip-vertical text-gray-400"></i>
+                                        <span class="text-sm font-medium text-gray-700">{{ detalle.nombre_columna_bd }}</span>
+                                    </div>
+                                    <input type="text" 
+                                           name="nombres_excel" 
+                                           value="{{ detalle.nombre_excel }}"
+                                           class="w-32 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                           placeholder="Nombre Excel">
+                                    <select name="filtros" 
+                                            class="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500">
+                                        <option value="NO" {% if detalle.filtro == 'NO' %}selected{% endif %}>NO</option>
+                                        <option value="SI" {% if detalle.filtro == 'SI' %}selected{% endif %}>SI</option>
+                                    </select>
+                                    <input type="color" 
+                                           name="colores" 
+                                           value="{{ detalle.color or '#3B82F6' }}"
+                                           class="w-12 h-8 border border-gray-300 rounded cursor-pointer">
+                                    <button type="button" 
+                                            class="remove-columna text-red-600 hover:text-red-800 p-1">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <input type="hidden" name="columnas_seleccionadas" value="{{ detalle.nombre_columna_bd }}">
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center text-gray-500 py-8">
+                                    Selecciona columnas de la lista para agregarlas al reporte
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="flex justify-end space-x-4">
+                <a href="{{ url_for('main.disenador_reportes') }}" 
+                   class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                    Cancelar
+                </a>
+                <button type="submit" 
+                        class="bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded">
+                    <i class="fas fa-save mr-2"></i>Actualizar Reporte
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const columnasSeleccionadas = document.getElementById('columnas-seleccionadas');
+    const checkboxes = document.querySelectorAll('.columna-checkbox');
+    
+    // Función para crear elemento de columna seleccionada
+    function crearElementoColumna(columnaId, nombreColumna, nombreExcel, filtro, color) {
+        const div = document.createElement('div');
+        div.className = 'flex items-center space-x-3 mb-3 p-3 bg-purple-50 border border-purple-200 rounded cursor-move';
+        div.setAttribute('data-columna-id', columnaId);
+        
+        div.innerHTML = `
+            <div class="flex items-center space-x-2 flex-1">
+                <i class="fas fa-grip-vertical text-gray-400"></i>
+                <span class="text-sm font-medium text-gray-700">${nombreColumna}</span>
+            </div>
+            <input type="text" 
+                   name="nombres_excel" 
+                   value="${nombreExcel || nombreColumna}"
+                   class="w-32 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500"
+                   placeholder="Nombre Excel">
+            <select name="filtros" 
+                    class="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500">
+                <option value="NO" ${filtro === 'NO' ? 'selected' : ''}>NO</option>
+                <option value="SI" ${filtro === 'SI' ? 'selected' : ''}>SI</option>
+            </select>
+            <input type="color" 
+                   name="colores" 
+                   value="${color || '#3B82F6'}"
+                   class="w-12 h-8 border border-gray-300 rounded cursor-pointer">
+            <button type="button" 
+                    class="remove-columna text-red-600 hover:text-red-800 p-1">
+                <i class="fas fa-times"></i>
+            </button>
+            <input type="hidden" name="columnas_seleccionadas" value="${columnaId}">
+        `;
+        
+        return div;
+    }
+    
+    // Manejar cambios en checkboxes
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const columnaId = this.value;
+            const nombreColumna = this.nextElementSibling.textContent;
+            
+            if (this.checked) {
+                // Verificar si ya existe
+                const elementoExistente = columnasSeleccionadas.querySelector(`[data-columna-id="${columnaId}"]`);
+                if (!elementoExistente) {
+                    // Agregar columna
+                    const elemento = crearElementoColumna(columnaId, nombreColumna, nombreColumna);
+                    columnasSeleccionadas.appendChild(elemento);
+                }
+            } else {
+                // Remover columna
+                const elemento = columnasSeleccionadas.querySelector(`[data-columna-id="${columnaId}"]`);
+                if (elemento) {
+                    elemento.remove();
+                }
+            }
+            
+            actualizarMensajeVacio();
+        });
+    });
+    
+    // Manejar eliminación de columnas
+    columnasSeleccionadas.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-columna') || e.target.closest('.remove-columna')) {
+            const elemento = e.target.closest('[data-columna-id]');
+            const columnaId = elemento.getAttribute('data-columna-id');
+            
+            // Desmarcar checkbox
+            const checkbox = document.querySelector(`#columna_${columnaId}`);
+            if (checkbox) {
+                checkbox.checked = false;
+            }
+            
+            elemento.remove();
+            actualizarMensajeVacio();
+        }
+    });
+    
+    // Función para actualizar mensaje vacío
+    function actualizarMensajeVacio() {
+        const elementos = columnasSeleccionadas.querySelectorAll('[data-columna-id]');
+        const mensajeVacio = columnasSeleccionadas.querySelector('.text-gray-500');
+        
+        if (elementos.length === 0) {
+            if (!mensajeVacio) {
+                columnasSeleccionadas.innerHTML = '<div class="text-center text-gray-500 py-8">Selecciona columnas de la lista para agregarlas al reporte</div>';
+            }
+        } else {
+            if (mensajeVacio) {
+                mensajeVacio.remove();
+            }
+        }
+    }
+    
+    // Inicializar drag & drop
+    new Sortable(columnasSeleccionadas, {
+        animation: 150,
+        ghostClass: 'bg-purple-100',
+        onEnd: function() {
+            // Actualizar orden de los inputs hidden
+            const elementos = columnasSeleccionadas.querySelectorAll('[data-columna-id]');
+            elementos.forEach((elemento, index) => {
+                const ordenInput = elemento.querySelector('input[name="orden"]');
+                if (!ordenInput) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'orden';
+                    input.value = index + 1;
+                    elemento.appendChild(input);
+                } else {
+                    ordenInput.value = index + 1;
+                }
+            });
+        }
+    });
+    
+    // Validación del formulario
+    document.getElementById('formReporte').addEventListener('submit', function(e) {
+        const nombreReporte = document.getElementById('nombre_reporte').value.trim();
+        const columnasSeleccionadas = document.querySelectorAll('#columnas-seleccionadas [data-columna-id]');
+        
+        if (!nombreReporte) {
+            e.preventDefault();
+            alert('Por favor ingresa el nombre del reporte.');
+            return;
+        }
+        
+        if (columnasSeleccionadas.length === 0) {
+            e.preventDefault();
+            alert('Por favor selecciona al menos una columna para el reporte.');
+            return;
+        }
+        
+        // Validar que todos los nombres de Excel estén completados
+        const nombresExcel = document.querySelectorAll('#columnas-seleccionadas input[name="nombres_excel"]');
+        for (let input of nombresExcel) {
+            if (!input.value.trim()) {
+                e.preventDefault();
+                alert('Por favor completa todos los nombres de Excel.');
+                return;
+            }
+        }
+        
+        // Validar que todos los filtros estén seleccionados
+        const filtros = document.querySelectorAll('#columnas-seleccionadas select[name="filtros"]');
+        for (let select of filtros) {
+            if (!select.value) {
+                e.preventDefault();
+                alert('Por favor selecciona un valor para todos los filtros.');
+                return;
+            }
+        }
+    });
+});
+</script>
+{% endblock %} 

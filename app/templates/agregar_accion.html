@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Agregar Acción Post-Login - {{ url_automatizacion.nombre }}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center mb-4">
+            <a href="{{ url_for('main.ver_url', id_url=url_automatizacion.id) }}" class="text-blue-600 hover:text-blue-800 mr-3">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="text-3xl font-bold text-gray-900">Agregar Acción Post-Login</h1>
+        </div>
+        <p class="text-gray-600">Configura una acción que se ejecutará después del login en "{{ url_automatizacion.nombre }}"</p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="card">
+        <form method="POST" class="space-y-6">
+            <!-- Tipo de Acción -->
+            <div>
+                <label for="tipo_accion" class="form-label">
+                    <i class="fas fa-cog mr-2"></i>Tipo de Acción
+                </label>
+                <select id="tipo_accion" name="tipo_accion" class="form-input" required>
+                    <option value="">Selecciona un tipo de acción</option>
+                    <option value="click">Click - Hacer clic en un elemento</option>
+                    <option value="fill">Fill - Llenar un campo de texto</option>
+                    <option value="upload">Upload - Subir un archivo</option>
+                </select>
+                <p class="mt-1 text-sm text-gray-500">Tipo de acción que se ejecutará</p>
+            </div>
+
+            <!-- Selector CSS -->
+            <div>
+                <label for="selector_html" class="form-label">
+                    <i class="fas fa-code mr-2"></i>Selector CSS
+                </label>
+                <input type="text" 
+                       id="selector_html" 
+                       name="selector_html" 
+                       class="form-input" 
+                       placeholder="Ej: #submit-button, input[name='search'], .menu-item"
+                       required>
+                <p class="mt-1 text-sm text-gray-500">Selector CSS para identificar el elemento en la página</p>
+            </div>
+
+            <!-- Valor Dinámico -->
+            <div>
+                <label for="valor_dinamico" class="form-label">
+                    <i class="fas fa-key mr-2"></i>Valor (Opcional)
+                </label>
+                <input type="text" 
+                       id="valor_dinamico" 
+                       name="valor_dinamico" 
+                       class="form-input" 
+                       placeholder="Texto para fill, ruta de archivo para upload">
+                <p class="mt-1 text-sm text-gray-500">Valor requerido para acciones 'fill' y 'upload'</p>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-blue-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-blue-800">Tipos de Acciones</h3>
+                        <div class="mt-2 text-sm text-blue-700">
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>Click:</strong> Hacer clic en botones, enlaces, menús</li>
+                                <li><strong>Fill:</strong> Escribir texto en campos de formulario</li>
+                                <li><strong>Upload:</strong> Subir archivos a campos de tipo file</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                <button type="submit" class="btn-primary flex-1">
+                    <i class="fas fa-save mr-2"></i>Agregar Acción
+                </button>
+                <a href="{{ url_for('main.ver_url', id_url=url_automatizacion.id) }}" class="btn-secondary flex-1 text-center">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Ejemplos de acciones comunes -->
+    <div class="mt-8 card">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>Ejemplos de Acciones Comunes
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Click en Botón de Login</h4>
+                <div class="space-y-2 text-sm">
+                    <div><strong>Tipo:</strong> <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Click</span></div>
+                    <div><strong>Selector:</strong> <code class="bg-gray-100 px-1 rounded">#login-button</code></div>
+                    <div><strong>Valor:</strong> <code class="bg-gray-100 px-1 rounded">(no requerido)</code></div>
+                </div>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Buscar en Campo</h4>
+                <div class="space-y-2 text-sm">
+                    <div><strong>Tipo:</strong> <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">Fill</span></div>
+                    <div><strong>Selector:</strong> <code class="bg-gray-100 px-1 rounded">input[name='search']</code></div>
+                    <div><strong>Valor:</strong> <code class="bg-gray-100 px-1 rounded">término de búsqueda</code></div>
+                </div>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Subir Archivo</h4>
+                <div class="space-y-2 text-sm">
+                    <div><strong>Tipo:</strong> <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Upload</span></div>
+                    <div><strong>Selector:</strong> <code class="bg-gray-100 px-1 rounded">input[type='file']</code></div>
+                    <div><strong>Valor:</strong> <code class="bg-gray-100 px-1 rounded">/ruta/al/archivo.pdf</code></div>
+                </div>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Click en Menú</h4>
+                <div class="space-y-2 text-sm">
+                    <div><strong>Tipo:</strong> <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Click</span></div>
+                    <div><strong>Selector:</strong> <code class="bg-gray-100 px-1 rounded">.menu-item</code></div>
+                    <div><strong>Valor:</strong> <code class="bg-gray-100 px-1 rounded">(no requerido)</code></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flujo de automatización -->
+    <div class="mt-8 card">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            <i class="fas fa-project-diagram mr-2 text-green-500"></i>Flujo de Automatización
+        </h3>
+        <div class="space-y-4">
+            <div class="flex items-center">
+                <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-sign-in-alt text-blue-600"></i>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">1. Navegar a URL de Login</h4>
+                    <p class="text-sm text-gray-600">El sistema navega a la página de login configurada</p>
+                </div>
+            </div>
+            <div class="flex items-center">
+                <div class="flex-shrink-0 w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-keyboard text-green-600"></i>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">2. Completar Campos de Login</h4>
+                    <p class="text-sm text-gray-600">Se llenan automáticamente los campos configurados</p>
+                </div>
+            </div>
+            <div class="flex items-center">
+                <div class="flex-shrink-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-mouse-pointer text-purple-600"></i>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">3. Ejecutar Acciones Post-Login</h4>
+                    <p class="text-sm text-gray-600">Se ejecutan las acciones configuradas en orden</p>
+                </div>
+            </div>
+            <div class="flex items-center">
+                <div class="flex-shrink-0 w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-check-circle text-orange-600"></i>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900">4. Navegar a Destino (Opcional)</h4>
+                    <p class="text-sm text-gray-600">Si está configurado, navega a la URL destino</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación del formulario
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const tipoAccionSelect = document.getElementById('tipo_accion');
+    const selectorInput = document.getElementById('selector_html');
+    const valorInput = document.getElementById('valor_dinamico');
+    
+    // Mostrar/ocultar campo de valor según el tipo de acción
+    tipoAccionSelect.addEventListener('change', function() {
+        const tipo = this.value;
+        const valorField = valorInput.parentElement;
+        
+        if (tipo === 'click') {
+            valorField.style.display = 'none';
+            valorInput.removeAttribute('required');
+        } else {
+            valorField.style.display = 'block';
+            valorInput.setAttribute('required', 'required');
+        }
+    });
+    
+    // Validar selector CSS
+    function validateSelector(input) {
+        const selector = input.value.trim();
+        if (selector && !isValidSelector(selector)) {
+            input.classList.add('border-red-500');
+            input.classList.remove('border-gray-300');
+        } else {
+            input.classList.remove('border-red-500');
+            input.classList.add('border-gray-300');
+        }
+    }
+    
+    function isValidSelector(selector) {
+        // Validación básica de selectores CSS
+        const validSelectors = /^[.#]?[a-zA-Z0-9_-]+(\[[a-zA-Z0-9_-]+(?:[~|^$*]?=.*?)?\])*$|^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*$|^[a-zA-Z0-9_-]+(\[[a-zA-Z0-9_-]+(?:[~|^$*]?=.*?)?\])*$/;
+        return validSelectors.test(selector) || selector.includes('[') || selector.includes(']');
+    }
+    
+    selectorInput.addEventListener('blur', () => validateSelector(selectorInput));
+    
+    form.addEventListener('submit', function(e) {
+        const tipo = tipoAccionSelect.value;
+        
+        if (!tipo) {
+            e.preventDefault();
+            alert('Por favor, selecciona un tipo de acción');
+            tipoAccionSelect.focus();
+            return;
+        }
+        
+        if (!isValidSelector(selectorInput.value.trim())) {
+            e.preventDefault();
+            alert('Por favor, ingresa un selector CSS válido');
+            selectorInput.focus();
+            return;
+        }
+        
+        if (tipo !== 'click' && !valorInput.value.trim()) {
+            e.preventDefault();
+            alert('Por favor, ingresa un valor para esta acción');
+            valorInput.focus();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %} 

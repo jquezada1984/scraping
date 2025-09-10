@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Ver Reporte - {{ reporte.nombre_reporte }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex items-center mb-6">
+            <a href="{{ url_for('main.disenador_reportes') }}" 
+               class="text-blue-600 hover:text-blue-800 font-medium mr-4">
+                ← Volver
+            </a>
+            <h1 class="text-3xl font-bold text-gray-800">{{ reporte.nombre_reporte }}</h1>
+        </div>
+
+        <!-- Información del Reporte -->
+        <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Información del Reporte</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del Reporte</label>
+                    <p class="text-gray-900 font-medium">{{ reporte.nombre_reporte }}</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Fecha de Creación</label>
+                    <p class="text-gray-900">{{ reporte.fecha_creacion.strftime('%d/%m/%Y %H:%M') if reporte.fecha_creacion else 'N/A' }}</p>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+                    <p class="text-gray-900">{{ reporte.descripcion or 'Sin descripción' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columnas del Reporte -->
+        <div class="bg-white shadow-md rounded-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">Columnas del Reporte</h2>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                    {{ reporte.columnas_detalle|length }} columnas
+                </span>
+            </div>
+
+            {% if reporte.columnas_detalle %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                                         <thead class="bg-gray-50">
+                         <tr>
+                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                 Orden
+                             </th>
+                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                 Nombre Columna BD
+                             </th>
+                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                 Nombre Excel
+                             </th>
+                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                 Filtro
+                             </th>
+                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                 Color
+                             </th>
+                         </tr>
+                     </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for detalle in reporte.columnas_detalle|sort(attribute='orden') %}
+                                                 <tr class="hover:bg-gray-50">
+                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                 {{ detalle.orden }}
+                             </td>
+                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                 {{ detalle.nombre_columna_bd }}
+                             </td>
+                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                 {{ detalle.nombre_excel }}
+                             </td>
+                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if detalle.filtro == 'SI' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                                     {{ detalle.filtro }}
+                                 </span>
+                             </td>
+                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                 {% if detalle.color %}
+                                     <div class="flex items-center space-x-2">
+                                         <div class="w-6 h-6 rounded border border-gray-300" style="background-color: {{ detalle.color }};"></div>
+                                         <span class="text-xs font-mono">{{ detalle.color }}</span>
+                                     </div>
+                                 {% else %}
+                                     <span class="text-gray-400">Sin color</span>
+                                 {% endif %}
+                             </td>
+                         </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-8">
+                <div class="text-gray-500">No hay columnas configuradas para este reporte</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Acciones -->
+        <div class="flex justify-between items-center mt-6">
+            <div class="flex space-x-4">
+                <a href="{{ url_for('main.disenador_reportes') }}" 
+                   class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                    <i class="fas fa-arrow-left mr-2"></i>Volver
+                </a>
+            </div>
+            <div class="flex space-x-4">
+                <a href="{{ url_for('main.editar_reporte', id_reporte=reporte.id_reporte) }}" 
+                   class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                    <i class="fas fa-edit mr-2"></i>Editar Reporte
+                </a>
+                <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                    <i class="fas fa-download mr-2"></i>Generar Reporte
+                </button>
+                <form method="POST" action="{{ url_for('main.eliminar_reporte', id_reporte=reporte.id_reporte) }}" 
+                      class="inline" onsubmit="return confirm('¿Estás seguro de eliminar este reporte?')">
+                    <button type="submit" 
+                            class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
+                        <i class="fas fa-trash mr-2"></i>Eliminar Reporte
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

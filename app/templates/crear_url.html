@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Nueva Automatización - Sistema de Automatización Web{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center mb-4">
+            <a href="{{ url_for('main.index') }}" class="text-blue-600 hover:text-blue-800 mr-3">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1 class="text-3xl font-bold text-gray-900">Crear Nueva Automatización</h1>
+        </div>
+        <p class="text-gray-600">Configura una nueva automatización web con sus URLs y descripción</p>
+    </div>
+
+    <!-- Formulario -->
+    <div class="card">
+        <form method="POST" class="space-y-6">
+            <!-- Nombre de la automatización -->
+            <div>
+                <label for="nombre" class="form-label">
+                    <i class="fas fa-tag mr-2"></i>Nombre de la Automatización
+                </label>
+                <input type="text" 
+                       id="nombre" 
+                       name="nombre" 
+                       class="form-input" 
+                       placeholder="Ej: Login a Gmail"
+                       required>
+                <p class="mt-1 text-sm text-gray-500">Un nombre descriptivo para identificar esta automatización</p>
+            </div>
+
+            <!-- URL de Login -->
+            <div>
+                <label for="url_login" class="form-label">
+                    <i class="fas fa-sign-in-alt mr-2"></i>URL de Login
+                </label>
+                <input type="url" 
+                       id="url_login" 
+                       name="url_login" 
+                       class="form-input" 
+                       placeholder="https://ejemplo.com/login"
+                       required>
+                <p class="mt-1 text-sm text-gray-500">La URL donde se realizará el proceso de login</p>
+            </div>
+
+            <!-- URL de Destino -->
+            <div>
+                <label for="url_destino" class="form-label">
+                    <i class="fas fa-external-link-alt mr-2"></i>URL de Destino (Opcional)
+                </label>
+                <input type="url" 
+                       id="url_destino" 
+                       name="url_destino" 
+                       class="form-input" 
+                       placeholder="https://ejemplo.com/dashboard">
+                <p class="mt-1 text-sm text-gray-500">URL a la que navegar después del login (opcional)</p>
+            </div>
+
+            <!-- Descripción -->
+            <div>
+                <label for="descripcion" class="form-label">
+                    <i class="fas fa-align-left mr-2"></i>Descripción
+                </label>
+                <textarea id="descripcion" 
+                          name="descripcion" 
+                          rows="4" 
+                          class="form-input" 
+                          placeholder="Describe el propósito de esta automatización..."></textarea>
+                <p class="mt-1 text-sm text-gray-500">Información adicional sobre esta automatización</p>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-blue-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-blue-800">Próximos pasos</h3>
+                        <div class="mt-2 text-sm text-blue-700">
+                            <p>Después de crear esta automatización, podrás:</p>
+                            <ul class="list-disc list-inside mt-1 space-y-1">
+                                <li>Agregar campos de login (usuario, contraseña, etc.)</li>
+                                <li>Configurar acciones post-login (clicks, formularios, etc.)</li>
+                                <li>Ejecutar la automatización con Playwright</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                <button type="submit" class="btn-primary flex-1">
+                    <i class="fas fa-save mr-2"></i>Crear Automatización
+                </button>
+                <a href="{{ url_for('main.index') }}" class="btn-secondary flex-1 text-center">
+                    <i class="fas fa-times mr-2"></i>Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Ejemplos de uso -->
+    <div class="mt-8 card">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            <i class="fas fa-lightbulb mr-2 text-yellow-500"></i>Ejemplos de Uso
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Login a Gmail</h4>
+                <ul class="text-sm text-gray-600 space-y-1">
+                    <li>• URL Login: https://accounts.google.com</li>
+                    <li>• URL Destino: https://mail.google.com</li>
+                    <li>• Campos: usuario, contraseña</li>
+                </ul>
+            </div>
+            <div class="border border-gray-200 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-2">Login a WordPress</h4>
+                <ul class="text-sm text-gray-600 space-y-1">
+                    <li>• URL Login: https://tusitio.com/wp-admin</li>
+                    <li>• URL Destino: https://tusitio.com/wp-admin/dashboard</li>
+                    <li>• Campos: username, password</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación del formulario
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const urlLoginInput = document.getElementById('url_login');
+    const urlDestinoInput = document.getElementById('url_destino');
+    
+    // Validar URLs
+    function validateURL(input) {
+        const url = input.value.trim();
+        if (url && !isValidURL(url)) {
+            input.classList.add('border-red-500');
+            input.classList.remove('border-gray-300');
+        } else {
+            input.classList.remove('border-red-500');
+            input.classList.add('border-gray-300');
+        }
+    }
+    
+    function isValidURL(string) {
+        try {
+            new URL(string);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+    
+    urlLoginInput.addEventListener('blur', () => validateURL(urlLoginInput));
+    urlDestinoInput.addEventListener('blur', () => validateURL(urlDestinoInput));
+    
+    form.addEventListener('submit', function(e) {
+        if (!isValidURL(urlLoginInput.value.trim())) {
+            e.preventDefault();
+            alert('Por favor, ingresa una URL válida para el login');
+            urlLoginInput.focus();
+            return;
+        }
+        
+        if (urlDestinoInput.value.trim() && !isValidURL(urlDestinoInput.value.trim())) {
+            e.preventDefault();
+            alert('Por favor, ingresa una URL válida para el destino');
+            urlDestinoInput.focus();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %} 

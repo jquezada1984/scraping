@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Clientes Pacientes - Sistema de Automatización Web{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header de la página -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Clientes Pacientes</h1>
+            <p class="text-gray-600">Gestiona la información de clientes y pacientes</p>
+        </div>
+        <a href="{{ url_for('main.crear_cliente_paciente') }}" class="btn-primary mt-4 sm:mt-0">
+            <i class="fas fa-plus mr-2"></i>Nuevo Cliente Paciente
+        </a>
+    </div>
+
+    <!-- Filtros y búsqueda -->
+    <div class="card">
+        <div class="flex flex-col sm:flex-row gap-4">
+            <div class="flex-1">
+                <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Buscar</label>
+                <input type="text" id="search" placeholder="Buscar por cédula, nombre o región..." 
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="sm:w-48">
+                <label for="filter-activo" class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+                <select id="filter-activo" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Todos</option>
+                    <option value="1">Activos</option>
+                    <option value="0">Inactivos</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de clientes pacientes -->
+    {% if clientes_pacientes %}
+        <div class="card">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Cédula Cliente
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Cédula Paciente
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Número Persona
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Relación
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Región
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Producto
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Estado
+                            </th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200" id="clientes-pacientes-table">
+                        {% for cliente_paciente in clientes_pacientes %}
+                        <tr class="hover:bg-gray-50 transition-colors duration-200" data-activo="{{ '1' if cliente_paciente.Activo else '0' }}">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                 <div class="text-sm font-medium text-gray-900">{{ cliente_paciente.CedulaCliente|safe_unicode }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                 <div class="text-sm text-gray-900">{{ cliente_paciente.CedulaPaciente|safe_unicode }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                 <div class="text-sm text-gray-900">{{ cliente_paciente.NumeroPersona|safe_unicode }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                 <div class="text-sm text-gray-900">{{ (cliente_paciente.Relacion or 'N/A')|safe_unicode }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                 <div class="text-sm text-gray-900">{{ (cliente_paciente.Region or 'N/A')|safe_unicode }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                                                 <div class="text-sm text-gray-900">{{ (cliente_paciente.Producto or 'N/A')|safe_unicode }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if cliente_paciente.Activo %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        <i class="fas fa-check-circle mr-1"></i>Activo
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        <i class="fas fa-times-circle mr-1"></i>Inactivo
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <div class="flex items-center justify-end space-x-2">
+                                    <a href="{{ url_for('main.editar_cliente_paciente', id_cliente_paciente=cliente_paciente.IdClientePaciente) }}" 
+                                       class="text-blue-600 hover:text-blue-900 transition-colors duration-200"
+                                       title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('main.eliminar_cliente_paciente', id_cliente_paciente=cliente_paciente.IdClientePaciente) }}" 
+                                          class="inline" data-confirm="¿Estás seguro de que quieres eliminar este cliente paciente?">
+                                        <button type="submit" 
+                                                class="text-red-600 hover:text-red-900 transition-colors duration-200"
+                                                title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <!-- Estado vacío -->
+        <div class="card text-center py-12">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 mb-4">
+                <i class="fas fa-user-injured text-gray-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No hay clientes pacientes registrados</h3>
+            <p class="text-gray-500 mb-6">Comienza agregando el primer cliente paciente</p>
+            <a href="{{ url_for('main.crear_cliente_paciente') }}" class="btn-primary">
+                <i class="fas fa-plus mr-2"></i>Crear Primer Cliente Paciente
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('search');
+    const filterActivo = document.getElementById('filter-activo');
+    const tableRows = document.querySelectorAll('#clientes-pacientes-table tr');
+
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const filterValue = filterActivo.value;
+
+        tableRows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const activo = row.getAttribute('data-activo');
+            
+            const matchesSearch = text.includes(searchTerm);
+            const matchesFilter = filterValue === '' || activo === filterValue;
+            
+            if (matchesSearch && matchesFilter) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    filterActivo.addEventListener('change', filterTable);
+});
+</script>
+{% endblock %}

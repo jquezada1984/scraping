@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Consultas de Pólizas{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Consultas de Pólizas</h1>
+            <p class="text-gray-600">Gestión de consultas enviadas a RabbitMQ</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 mt-4 sm:mt-0">
+            <a href="{{ url_for('main.nueva_consulta_poliza') }}" class="btn-primary">
+                <i class="fas fa-plus mr-2"></i>Nueva Consulta
+            </a>
+            <a href="{{ url_for('main.consulta_lote_polizas') }}" class="btn-secondary">
+                <i class="fas fa-upload mr-2"></i>Consulta en Lote
+            </a>
+        </div>
+    </div>
+
+    <!-- Estado de RabbitMQ -->
+    <div class="card">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">
+            <i class="fas fa-server mr-2 text-blue-500"></i>Estado de RabbitMQ
+        </h3>
+        <div id="rabbitmq-status" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="text-center p-4 bg-gray-50 rounded-lg">
+                <div class="text-2xl font-bold text-gray-600">...</div>
+                <div class="text-sm text-gray-600">Cargando...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de consultas -->
+    {% if consultas %}
+        <div class="card">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                <i class="fas fa-list mr-2 text-green-500"></i>Consultas Realizadas ({{ consultas|length }})
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Aseguradora
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Cliente
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Cédula
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Estado
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Fecha
+                            </th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for consulta in consultas %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">{{ consulta.NombreAseguradora }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ consulta.NombreCliente }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <code class="text-sm bg-gray-100 px-2 py-1 rounded">{{ consulta.CedulaCliente }}</code>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                    {% if consulta.Estado == 'PENDIENTE' %}bg-yellow-100 text-yellow-800
+                                    {% elif consulta.Estado == 'PROCESANDO' %}bg-blue-100 text-blue-800
+                                    {% elif consulta.Estado == 'COMPLETADO' %}bg-green-100 text-green-800
+                                    {% elif consulta.Estado == 'ERROR' %}bg-red-100 text-red-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    <i class="fas {% if consulta.Estado == 'PENDIENTE' %}fa-clock
+                                                 {% elif consulta.Estado == 'PROCESANDO' %}fa-spinner fa-spin
+                                                 {% elif consulta.Estado == 'COMPLETADO' %}fa-check-circle
+                                                 {% elif consulta.Estado == 'ERROR' %}fa-exclamation-triangle
+                                                 {% else %}fa-question-circle{% endif %} mr-1"></i>
+                                    {{ consulta.Estado }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">
+                                    {{ consulta.FechaCreacion.strftime('%d/%m/%Y %H:%M') if consulta.FechaCreacion else 'N/A' }}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button onclick="verDetalle('{{ consulta.IdConsulta }}')" 
+                                        class="text-blue-600 hover:text-blue-900 transition-colors duration-200"
+                                        title="Ver detalle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <!-- Estado vacío -->
+        <div class="card text-center py-12">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-gray-100 mb-4">
+                <i class="fas fa-search text-gray-400 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No hay consultas de pólizas</h3>
+            <p class="text-gray-500 mb-6">Crea tu primera consulta para comenzar</p>
+            <div class="flex justify-center space-x-4">
+                <a href="{{ url_for('main.nueva_consulta_poliza') }}" class="btn-primary">
+                    <i class="fas fa-plus mr-2"></i>Nueva Consulta
+                </a>
+                <a href="{{ url_for('main.consulta_lote_polizas') }}" class="btn-secondary">
+                    <i class="fas fa-upload mr-2"></i>Consulta en Lote
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal para detalles -->
+<div id="detalle-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-medium text-gray-900">Detalle de Consulta</h3>
+                <button onclick="cerrarModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <div id="detalle-content" class="space-y-4">
+                <!-- Contenido dinámico -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Cargar estado de RabbitMQ
+document.addEventListener('DOMContentLoaded', function() {
+    cargarEstadoRabbitMQ();
+});
+
+function cargarEstadoRabbitMQ() {
+    fetch('/api/rabbitmq_status')
+        .then(response => response.json())
+        .then(data => {
+            const statusDiv = document.getElementById('rabbitmq-status');
+            statusDiv.innerHTML = `
+                <div class="text-center p-4 bg-blue-50 rounded-lg">
+                    <div class="text-2xl font-bold text-blue-600">${data.status === 'connected' ? '🟢' : '🔴'}</div>
+                    <div class="text-sm text-blue-600">Estado</div>
+                    <div class="text-xs text-gray-500">${data.status}</div>
+                </div>
+                <div class="text-center p-4 bg-green-50 rounded-lg">
+                    <div class="text-2xl font-bold text-green-600">${data.message_count || 0}</div>
+                    <div class="text-sm text-green-600">Mensajes en Cola</div>
+                </div>
+                <div class="text-center p-4 bg-purple-50 rounded-lg">
+                    <div class="text-2xl font-bold text-purple-600">${data.consumer_count || 0}</div>
+                    <div class="text-sm text-purple-600">Consumidores</div>
+                </div>
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                    <div class="text-2xl font-bold text-gray-600">${data.host}:${data.port}</div>
+                    <div class="text-sm text-gray-600">Servidor</div>
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error('Error al cargar estado:', error);
+            const statusDiv = document.getElementById('rabbitmq-status');
+            statusDiv.innerHTML = `
+                <div class="text-center p-4 bg-red-50 rounded-lg">
+                    <div class="text-2xl font-bold text-red-600">❌</div>
+                    <div class="text-sm text-red-600">Error de Conexión</div>
+                </div>
+            `;
+        });
+}
+
+function verDetalle(idConsulta) {
+    fetch(`/api/consulta_poliza/${idConsulta}`)
+        .then(response => response.json())
+        .then(data => {
+            const content = document.getElementById('detalle-content');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Aseguradora</label>
+                        <p class="text-sm text-gray-900">${data.NombreAseguradora}</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Cédula</label>
+                        <p class="text-sm text-gray-900">${data.CedulaCliente}</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Nombre del Cliente</label>
+                        <p class="text-sm text-gray-900">${data.NombreCliente}</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Estado</label>
+                        <p class="text-sm text-gray-900">${data.Estado}</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Fecha de Creación</label>
+                        <p class="text-sm text-gray-900">${data.FechaCreacion ? new Date(data.FechaCreacion).toLocaleString() : 'N/A'}</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Fecha de Procesamiento</label>
+                        <p class="text-sm text-gray-900">${data.FechaProcesamiento ? new Date(data.FechaProcesamiento).toLocaleString() : 'N/A'}</p>
+                    </div>
+                </div>
+                ${data.Resultado ? `
+                <div>
+                    <label class="text-sm font-medium text-gray-500">Resultado</label>
+                    <pre class="text-sm text-gray-900 bg-gray-50 p-3 rounded mt-1 overflow-auto">${data.Resultado}</pre>
+                </div>
+                ` : ''}
+                ${data.Error ? `
+                <div>
+                    <label class="text-sm font-medium text-red-500">Error</label>
+                    <pre class="text-sm text-red-600 bg-red-50 p-3 rounded mt-1 overflow-auto">${data.Error}</pre>
+                </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('detalle-modal').classList.remove('hidden');
+        })
+        .catch(error => {
+            console.error('Error al cargar detalle:', error);
+            alert('Error al cargar los detalles de la consulta');
+        });
+}
+
+function cerrarModal() {
+    document.getElementById('detalle-modal').classList.add('hidden');
+}
+
+// Cerrar modal al hacer clic fuera
+document.getElementById('detalle-modal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        cerrarModal();
+    }
+});
+</script>
+{% endblock %}
