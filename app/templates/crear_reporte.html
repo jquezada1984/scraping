@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function() {
              </div>
              <input type="text" 
                     name="nombres_excel" 
-                    value="${nombreExcel || nombreColumna}"
+                    value="${((nombreExcel ?? nombreColumna ?? '').toString()).trim()}"
                     class="w-32 px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500"
                     placeholder="Nombre Excel">
              <select name="filtros" 
@@ -138,6 +138,7 @@ document.addEventListener('DOMContentLoaded', function() {
                  <i class="fas fa-times"></i>
              </button>
              <input type="hidden" name="columnas_seleccionadas" value="${columnaId}">
+             <input type="hidden" name="orden" value="${document.querySelectorAll('#columnas-seleccionadas [data-columna-id]').length + 1}">
          `;
         
         return div;
@@ -222,6 +223,19 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Validación del formulario
     document.getElementById('formReporte').addEventListener('submit', function(e) {
+        // Recalcular orden segun la posición actual en el DOM
+        const items = document.querySelectorAll('#columnas-seleccionadas [data-columna-id]');
+        items.forEach((el, idx) => {
+            let ord = el.querySelector('input[name="orden"]');
+            if (!ord) {
+                ord = document.createElement('input');
+                ord.type = 'hidden';
+                ord.name = 'orden';
+                el.appendChild(ord);
+            }
+            ord.value = idx + 1;
+        });
+
         const nombreReporte = document.getElementById('nombre_reporte').value.trim();
         const columnasSeleccionadas = document.querySelectorAll('#columnas-seleccionadas [data-columna-id]');
         

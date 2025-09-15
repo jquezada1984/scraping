@@ -252,11 +252,12 @@ def crear_reporte():
             db.session.add(nuevo_reporte)
             db.session.flush()  # Para obtener el ID
             
-            # Procesar las columnas seleccionadas
+            # Procesar las columnas seleccionadas (respetando el orden enviado por el formulario)
             columnas_seleccionadas = request.form.getlist('columnas_seleccionadas')
             nombres_excel = request.form.getlist('nombres_excel')
             filtros = request.form.getlist('filtros')
             colores = request.form.getlist('colores')
+            ordenes = request.form.getlist('orden')
             
             for i, (columna_id, nombre_excel, filtro, color) in enumerate(zip(columnas_seleccionadas, nombres_excel, filtros, colores)):
                 if columna_id and nombre_excel:
@@ -266,7 +267,7 @@ def crear_reporte():
                             id_reporte=nuevo_reporte.id_reporte,
                             nombre_columna_bd=columna_disponible.nombre_columna_bd,
                             nombre_excel=nombre_excel,
-                            orden=i + 1,
+                            orden=int(ordenes[i]) if i < len(ordenes) and ordenes[i].isdigit() else (i + 1),
                             filtro=filtro,
                             color=color
                         )
@@ -304,11 +305,12 @@ def editar_reporte(id_reporte):
             for detalle in reporte.columnas_detalle:
                 db.session.delete(detalle)
             
-            # Procesar las columnas seleccionadas
+            # Procesar las columnas seleccionadas (respetando el orden enviado por el formulario)
             columnas_seleccionadas = request.form.getlist('columnas_seleccionadas')
             nombres_excel = request.form.getlist('nombres_excel')
             filtros = request.form.getlist('filtros')
             colores = request.form.getlist('colores')
+            ordenes = request.form.getlist('orden')
             
             for i, (columna_id, nombre_excel, filtro, color) in enumerate(zip(columnas_seleccionadas, nombres_excel, filtros, colores)):
                 if columna_id and nombre_excel:
@@ -318,7 +320,7 @@ def editar_reporte(id_reporte):
                             id_reporte=reporte.id_reporte,
                             nombre_columna_bd=columna_disponible.nombre_columna_bd,
                             nombre_excel=nombre_excel,
-                            orden=i + 1,
+                            orden=int(ordenes[i]) if i < len(ordenes) and ordenes[i].isdigit() else (i + 1),
                             filtro=filtro,
                             color=color
                         )
@@ -566,6 +568,7 @@ def agregar_campo_captura(id_url):
                 ValorCampo=request.form['valor_campo'],
                 TipoCampo=request.form['tipo_campo'],
                 SelectorCSS=request.form['selector_css'],
+                BotonEnvio=request.form['boton_envio'],
                 Orden=int(request.form['orden']),
                 Obligatorio=request.form.get('obligatorio', '0') == '1'
             )

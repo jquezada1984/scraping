@@ -9,29 +9,25 @@ class Config:
     SECRET_KEY = os.getenv('SECRET_KEY', 'dev-key-change-in-production')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
-    # Configuración de la base de datos SQL Server con autenticación Windows
+    # Configuración de la base de datos SQL Server con autenticación SQL Server
     # Para instancias nombradas, usar el formato correcto
     db_host = os.getenv('DB_HOST', 'localhost')
     db_port = os.getenv('DB_PORT', '1433')
     db_name = os.getenv('DB_NAME', 'NeptunoMedicalAutomatico')
+    db_user = os.getenv('DB_USER', 'sa')
+    db_password = os.getenv('DB_PASSWORD', '')
     
-    # Si el host contiene una instancia nombrada (contiene \), usar formato específico
-    if '\\' in db_host:
-        SQLALCHEMY_DATABASE_URI = (
-            f"mssql+pyodbc://@{db_host}/{db_name}?"
-            f"driver=ODBC+Driver+17+for+SQL+Server&"
-            f"Trusted_Connection=yes&"
-            f"charset=utf8&"
-            f"autocommit=true"
-        )
-    else:
-        SQLALCHEMY_DATABASE_URI = (
-            f"mssql+pyodbc://@{db_host}:{db_port}/{db_name}?"
-            f"driver=ODBC+Driver+17+for+SQL+Server&"
-            f"Trusted_Connection=yes&"
-            f"charset=utf8&"
-            f"autocommit=true"
-        )
+    # Construir la cadena de conexión SQLAlchemy
+    # Escapar caracteres especiales en la contraseña
+    import urllib.parse
+    db_password_escaped = urllib.parse.quote_plus(db_password)
+    
+    SQLALCHEMY_DATABASE_URI = (
+        f"mssql+pyodbc://{db_user}:{db_password_escaped}@{db_host}:{db_port}/{db_name}?"
+        f"driver=ODBC+Driver+17+for+SQL+Server&"
+        f"TrustServerCertificate=yes&"
+        f"autocommit=true"
+    )
 
 class DevelopmentConfig(Config):
     """Configuración para desarrollo"""

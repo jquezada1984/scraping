@@ -318,7 +318,7 @@ class InformacionCapturada(db.Model):
     ValorCampo = db.Column(db.Text, nullable=True)
     TipoCampo = db.Column(db.String(50), nullable=False)  # text, select, checkbox, radio, etc.
     SelectorCSS = db.Column(db.String(500), nullable=False)
-    BotonEnvio = db.Column(db.String(500), nullable=True) # Added BotonEnvio field
+    BotonEnvio = db.Column(db.String(500), nullable=False, default='button[type="submit"]') # Selector CSS del botón de envío
     Orden = db.Column(db.Integer, nullable=False, default=1)
     Obligatorio = db.Column(db.Boolean, nullable=False, default=False)
     Activo = db.Column(db.Boolean, nullable=False, default=True)
@@ -350,12 +350,25 @@ class InformacionCapturada(db.Model):
             kwargs['BotonEnvio'] = boton
         
         # Validar tipo de campo
-        tipos_permitidos = ['text', 'select', 'checkbox', 'radio', 'textarea', 'file', 'date', 'email', 'number']
+        tipos_permitidos = ['text', 'input', 'select', 'checkbox', 'radio', 'textarea', 'file', 'date', 'email', 'number']
         if 'TipoCampo' in kwargs:
             tipo = kwargs['TipoCampo'].lower()
             if tipo not in tipos_permitidos:
                 raise ValueError(f"Tipo de campo '{tipo}' no está permitido. Tipos permitidos: {', '.join(tipos_permitidos)}")
             kwargs['TipoCampo'] = tipo
+        
+        # Establecer valores por defecto si no se proporcionan
+        if 'BotonEnvio' not in kwargs or not kwargs['BotonEnvio']:
+            kwargs['BotonEnvio'] = 'button[type="submit"]'
+        
+        if 'Orden' not in kwargs:
+            kwargs['Orden'] = 1
+            
+        if 'Obligatorio' not in kwargs:
+            kwargs['Obligatorio'] = False
+            
+        if 'Activo' not in kwargs:
+            kwargs['Activo'] = True
         
         super().__init__(**kwargs)
     

@@ -14,6 +14,12 @@ Sistema administrativo para automatizaciones web dinámicas desarrollado con Fla
 
 ## 📋 Requisitos Previos
 
+### Opción 1: Ejecución con Docker (Recomendado)
+- Docker Desktop
+- Docker Compose
+- SQL Server ejecutándose en el host
+
+### Opción 2: Ejecución Local
 - Python 3.8+
 - SQL Server 2016+ o SQL Server Express
 - ODBC Driver 17 for SQL Server
@@ -22,6 +28,62 @@ Sistema administrativo para automatizaciones web dinámicas desarrollado con Fla
 - Base de datos `NeptunoMedicalAutomatico` creada en SQL Server
 
 ## 🛠️ Instalación
+
+## 🐳 Instalación con Docker (Recomendado)
+
+### 1. Clonar el repositorio
+```bash
+git clone <url-del-repositorio>
+cd scraping
+```
+
+### 2. Configurar SQL Server
+Asegúrate de que SQL Server esté ejecutándose en tu máquina con:
+- **Servidor**: `DESKTOP-BO3S185` (o tu nombre de servidor)
+- **Usuario**: `sa`
+- **Contraseña**: `M@st3r2023`
+- **Base de datos**: `NeptunoMedicalAutomatico` creada
+
+### 3. Ejecutar con Docker
+```bash
+# Construir y ejecutar la aplicación
+docker-compose up -d
+
+# Ver logs en tiempo real
+docker-compose logs -f web
+
+# Verificar que esté funcionando
+docker-compose ps
+```
+
+### 4. Acceder a la aplicación
+- **Aplicación Web**: http://localhost:5000
+- **Estado**: La aplicación se ejecuta con Python 3.10.7 en Docker
+
+### 5. Comandos útiles de Docker
+```bash
+# Detener la aplicación
+docker-compose down
+
+# Reiniciar la aplicación
+docker-compose restart web
+
+# Ver logs
+docker-compose logs web
+
+# Reconstruir imagen (solo si cambias dependencias)
+docker-compose build web
+```
+
+### 6. Desarrollo con Docker
+- ✅ **Actualización automática**: Los cambios en el código se reflejan automáticamente
+- ✅ **Volumen montado**: Todo el código está montado como volumen
+- ✅ **Debug mode**: Flask en modo desarrollo con recarga automática
+- ✅ **Sin instalación local**: No necesitas instalar Python ni dependencias
+
+---
+
+## 💻 Instalación Local (Alternativa)
 
 ### 1. Clonar el repositorio
 ```bash
@@ -104,7 +166,21 @@ python run.py
 
 ## 🚀 Ejecución
 
-### Desarrollo
+### Con Docker (Recomendado)
+```bash
+# Ejecutar en segundo plano
+docker-compose up -d
+
+# Ver logs en tiempo real
+docker-compose logs -f web
+
+# Detener
+docker-compose down
+```
+
+**Acceso**: http://localhost:5000
+
+### Desarrollo Local
 ```bash
 python run.py
 ```
@@ -126,6 +202,7 @@ scraping/
 │   ├── models.py         # Modelos SQLAlchemy
 │   ├── routes.py         # Rutas Flask (panel administrativo)
 │   ├── services.py       # Placeholder para integración Playwright
+│   ├── filters.py        # Filtros personalizados de Jinja2
 │   └── templates/        # Plantillas HTML
 │       ├── base.html     # Plantilla base
 │       ├── index.html    # Página principal
@@ -144,6 +221,11 @@ scraping/
 ├── requirements.txt      # Dependencias de Python
 ├── .env                  # Variables de entorno (DB credentials)
 ├── env.example           # Ejemplo de variables de entorno
+├── Dockerfile            # Configuración de Docker
+├── docker-compose.yml    # Orquestación de servicios Docker
+├── docker-entrypoint.sh  # Script de inicio para Docker
+├── .dockerignore         # Archivos a ignorar en Docker
+├── DOCKER.md            # Documentación específica de Docker
 └── README.md            # Este archivo
 ```
 
@@ -436,6 +518,39 @@ Este proyecto está bajo la Licencia MIT. Ver el archivo LICENSE para más detal
 3. Commit tus cambios (`git commit -m 'Add some AmazingFeature'`)
 4. Push a la rama (`git push origin feature/AmazingFeature`)
 5. Abre un Pull Request
+
+## 🐳 Información Adicional sobre Docker
+
+### Ventajas de usar Docker
+- ✅ **Aislamiento**: La aplicación se ejecuta en un entorno controlado
+- ✅ **Consistencia**: Mismo entorno en desarrollo, testing y producción
+- ✅ **Python 3.10.7**: Versión específica garantizada
+- ✅ **Sin conflictos**: No interfiere con otras versiones de Python
+- ✅ **Fácil despliegue**: Un solo comando para ejecutar todo
+- ✅ **Actualización automática**: Los cambios en código se reflejan inmediatamente
+
+### Solución de problemas Docker
+```bash
+# Si hay problemas de conexión a la base de datos
+docker-compose logs web
+
+# Reiniciar el contenedor
+docker-compose restart web
+
+# Reconstruir la imagen
+docker-compose build web
+
+# Limpiar todo y empezar de nuevo
+docker-compose down --volumes --remove-orphans
+docker-compose up -d
+```
+
+### Configuración de red
+- **Puerto de la aplicación**: 5000
+- **Conexión a SQL Server**: A través del host (DESKTOP-BO3S185)
+- **Volúmenes**: Código montado para desarrollo en tiempo real
+
+Para más detalles sobre Docker, consulta el archivo `DOCKER.md`.
 
 ## 📞 Soporte
 

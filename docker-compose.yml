@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      # Configuración de Base de Datos SQL Server
+      - DB_HOST=192.168.2.218
+      - DB_PORT=1433
+      - DB_NAME=NeptunoMedicalAutomatico
+      - DB_USER=sa
+      - DB_PASSWORD=M@st3r2023
+      
+      # Configuración de Flask
+      - FLASK_APP=run.py
+      - FLASK_ENV=development
+      - SECRET_KEY=tu_clave_secreta_docker_cambiala_en_produccion
+      - DEBUG=True
+    volumes:
+      # Montar código para desarrollo (opcional)
+      - .:/app

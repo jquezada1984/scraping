@@ -37,6 +37,7 @@
                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <option value="">Seleccionar tipo...</option>
                         <option value="text" {% if campo.TipoCampo == 'text' %}selected{% endif %}>Texto</option>
+                        <option value="input" {% if campo.TipoCampo == 'input' %}selected{% endif %}>Input</option>
                         <option value="email" {% if campo.TipoCampo == 'email' %}selected{% endif %}>Email</option>
                         <option value="number" {% if campo.TipoCampo == 'number' %}selected{% endif %}>Número</option>
                         <option value="date" {% if campo.TipoCampo == 'date' %}selected{% endif %}>Fecha</option>
